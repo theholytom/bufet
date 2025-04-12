@@ -7,7 +7,16 @@ validate_plantuml:
   timeout: 5 minutes
   script:
     - echo "Testing if PlantUML is running"
-    - plantuml -version
-  only:
-    changes:
-      - architecture/**/*
+    - plantuml -version  # Ověříme, že PlantUML je funkční
+    - echo "Hledám všechny .plantuml soubory..."
+    - find architecture -name "*.plantuml"  # Výpis nalezených souborů pro validaci
+    - |
+      FILES=$(find architecture -name "*.plantuml")  # Vyhledání všech .plantuml souborů
+      if [ -z "$FILES" ]; then
+        echo "Nebyly nalezeny žádné .plantuml soubory."
+        exit 0  # Pokud žádné soubory nejsou, ukončíme job úspěšně
+      fi
+      for f in $FILES; do
+        echo "Validuji soubor $f"
+        plantuml -checkonly "$f" || { echo "Chyba při validaci souboru $f"; exit 1; }  # Validace souborů
+      done
