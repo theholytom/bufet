@@ -4,14 +4,22 @@ stages:
 validate_plantuml:
   stage: validate
   image: plantuml/plantuml:latest  # PlantUML Docker image
+  timeout: 5 minutes  # Nastavení timeoutu pro tento job
   script:
     - echo "Searching for all .plantuml files..."
+    - FILES=$(find architecture -name "*.plantuml")
+    - echo "Found files: $FILES"  # Debug: Zobrazení nalezených souborů
     - |
-      FILES=$(find architecture -name "*.plantuml")
+      if [ -z "$FILES" ]; then
+        echo "No .plantuml files found!"
+        exit 1
+      fi
       for f in $FILES; do
         echo "Validating $f"
+        plantuml -version  # Debug: Verze PlantUML pro ověření, že je správně nainstalováno
         plantuml -checkonly "$f" || exit 1
       done
   only:
     changes:
-      - architecture/**/*
+      - architecture/**/*  # Spustí job pouze při změnách v adresáři architecture
+
