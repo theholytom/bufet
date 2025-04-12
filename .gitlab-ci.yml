@@ -8,7 +8,6 @@ validate_plantuml:
   script:
     - echo "Searching for all .plantuml files..."
     - FILES=$(find architecture -name "*.plantuml")
-    - echo "Found files: $FILES"  # Debug: Zobrazení nalezených souborů
     - |
       if [ -z "$FILES" ]; then
         echo "No .plantuml files found!"
@@ -16,7 +15,7 @@ validate_plantuml:
       fi
       for f in $FILES; do
         echo "Validating $f"
-        plantuml -version  # Debug: Verze PlantUML pro ověření, že je správně nainstalováno
+        plantuml -version
         plantuml -checkonly "$f" || exit 1
       done
   only:
