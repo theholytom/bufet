@@ -1,3 +1,6 @@
+stages:
+  - validate
+
 validate_plantuml:
   stage: validate
   image: plantuml/plantuml:latest
