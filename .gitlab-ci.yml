@@ -1,0 +1,17 @@
+stages:
+  - validate
+
+validate_plantuml:
+  stage: validate
+  image: plantuml/plantuml:latest  # PlantUML Docker image
+  script:
+    - echo "Searching for all .plantuml files..."
+    - |
+      FILES=$(find architecture -name "*.plantuml")
+      for f in $FILES; do
+        echo "Validating $f"
+        plantuml -checkonly "$f" || exit 1
+      done
+  only:
+    changes:
+      - architecture/**/*
