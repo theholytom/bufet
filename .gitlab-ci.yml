@@ -3,9 +3,15 @@ stages:
 
 validate_plantuml:
   stage: validate
-  image: plantuml/plantuml:latest
-  timeout: 5 minutes
+  image: plantuml/plantuml:latest  # Používáme PlantUML Docker image
   script:
-    - echo "Testing if PlantUML is running"
-    - plantuml -version
-
+    - echo "Hledám všechny .plantuml soubory..."
+    - |
+      FILES=$(find architecture -name "*.plantuml")  # Hledáme .plantuml soubory ve složce "architecture"
+      for f in $FILES; do
+        echo "Validuji $f"
+        plantuml -checkonly "$f" || exit 1  # Validace PlantUML souboru
+      done
+  only:
+    changes:
+      - architecture/**/*  # Tento job se spustí jen, pokud došlo ke změně ve složce "architecture"
