@@ -8,3 +8,6 @@ validate_plantuml:
   script:
     - echo "Testing if PlantUML is running"
     - plantuml -version
+  only:
+    changes:
+      - architecture/**/*
