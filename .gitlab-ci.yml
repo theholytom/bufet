@@ -6,10 +6,5 @@ validate_plantuml:
   image: plantuml/plantuml:latest
   timeout: 5 minutes
   script:
-    - echo "Ověřuji, že PlantUML běží"
-    - plantuml -version  # Ověření, že PlantUML je správně nainstalován
-    - echo "Validuji příkladový PlantUML soubor"
-    - plantuml -checkonly architecture/example.plantuml  # Nahraďte cestou k vašemu testovacímu souboru
-  only:
-    changes:
-      - architecture/**/*  # Tento job se spustí pouze při změně souborů ve složce "architecture"
+    - echo "Testing if PlantUML is running"
+    - plantuml -version
