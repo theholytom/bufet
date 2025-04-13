@@ -1,0 +1,156 @@
+@startuml
+skinparam classAttributeIconSize 0
+' Základní třídy
+class User {
+  - id: Integer
+  - username: String
+  - password: String
+  - email: String
+  + login(): boolean
+  + logout(): void
+  + register(): boolean
+}
+
+class Admin {
+  + manageAssistants(): void
+  + viewSystemStatistics(): void
+  + configureSystemSettings(): void
+}
+
+class ShopAssistant {
+  - position: String
+  + createProfile(): void
+  + deleteProfile(): void
+  + manageStock(): void
+}
+
+class Customer {
+  - address: String
+  - phone: String
+  + getCart(): Cart
+  + addFavorite(item: MenuItem): void
+  + removeFavorite(item: MenuItem): void
+  + viewFavorites(): List<MenuItem>
+}
+
+class Cart {
+  - id: Integer
+  - customer: Customer
+  - items: List<CartItem>
+  - dateCreated: Date
+  + addItem(item: MenuItem, quantity: int): void
+  + removeItem(item: CartItem): void
+  + updateItemQuantity(item: CartItem, quantity: int): void
+  + clear(): void
+  + calculateTotal(): double
+}
+
+class CartItem {
+  - id: Integer
+  - menuItem: MenuItem
+  - quantity: int
+  - cart: Cart
+  + getSubtotal(): double
+}
+
+class MenuItem {
+  - id: Integer
+  - name: String
+  - description: String
+  - price: double
+  - category: String
+  - available: boolean
+  - image: String
+  + isAvailable(): boolean
+  + updateAvailability(status: boolean): void
+}
+
+class StockItem {
+  - id: Integer
+  - name: String
+  - quantity: int
+  - unit: String
+  - reorderLevel: int
+  + addQuantity(amount: int): void
+  + removeQuantity(amount: int): void
+  + updateItem(details: Map): void
+  + isLowStock(): boolean
+}
+
+class Menu {
+  - id: Integer
+  - name: String
+  - description: String
+  - items: List<MenuItem>
+  - active: boolean
+  + addItem(item: MenuItem): void
+  + removeItem(item: MenuItem): void
+  + setActive(active: boolean): void
+  + getActiveItems(): List<MenuItem>
+}
+
+class Order {
+  - id: Integer
+  - customer: Customer
+  - items: List<OrderItem>
+  - totalPrice: double
+  - status: String
+  - dateCreated: Date
+  - dateScheduled: Date
+  - paymentStatus: String
+  + calculateTotal(): double
+  + placeOrder(): boolean
+  + cancelOrder(): boolean
+  + completeOrder(): boolean
+  + scheduleOrder(date: Date): void
+  + isPaid(): boolean
+  + pay(paymentMethod: String): boolean
+  + getStatus(): String
+}
+
+class OrderItem {
+  - id: Integer
+  - order: Order
+  - menuItem: MenuItem
+  - quantity: int
+  - price: double
+  + getSubtotal(): double
+}
+
+class Payment {
+  - id: Integer
+  - order: Order
+  - amount: double
+  - paymentMethod: String
+  - dateProcessed: Date
+  - status: String
+  + process(): boolean
+  + getStatus(): String
+}
+
+class Favorite {
+  - id: Integer
+  - customer: Customer
+  - menuItem: MenuItem
+  - dateAdded: Date
+}
+
+' Dědičnost
+User <|-- Admin
+User <|-- ShopAssistant
+User <|-- Customer
+
+' Asociace
+Customer "1" -- "1" Cart : has
+Cart "1" -- "*" CartItem : contains
+CartItem "*" -- "1" MenuItem : references
+Customer "1" -- "*" Order : places
+Order "1" -- "*" OrderItem : contains
+OrderItem "*" -- "1" MenuItem : references
+Order "1" -- "0..1" Payment : has
+Menu "1" -- "*" MenuItem : contains
+Customer "1" -- "*" Favorite : has
+Favorite "*" -- "1" MenuItem : references
+ShopAssistant "1" -- "*" StockItem : manages
+StockItem "*" -- "*" MenuItem : uses >
+@enduml
