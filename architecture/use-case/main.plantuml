@@ -1,0 +1,113 @@
+@startuml
+
+actor User as u
+
+actor :Shop Assistant: as sa
+
+actor Customer as c
+
+actor Admin as a
+
+' Actor Inheritance
+u <|-- sa
+u <|-- c
+u <|-- a
+
+package App {
+    left to right direction
+
+    package Common {
+        u --> Common
+        (Log in)
+        (Log out)
+        (Register)
+        (Change Password)
+        (Change email)
+        (Delete User Account)
+        (View Profile)
+    }
+    
+    package CustomerDetails {
+        c --> CustomerDetails
+        (Change Address)
+        (Change Phone Number)
+    }
+    
+
+    package AccessManagement {
+        a --> AccessManagement
+        (Create Shop Assistant profile)
+        (Delete Shop Assistant profile)
+        (Change Shop Assistant Position)
+        (Block User)
+    }
+    
+
+    package Order {
+        c --> Order
+        (View Order) as vo
+            u --> vo
+        (Pick Up Order)
+        (Complete Order)
+        (Cancel Order) as cancel
+            a --> cancel
+        (Schedule Order Pickup)
+        (Schedule Order)
+        (Pay Order) as po
+
+
+
+        package Payment {
+            (Pay by Cash) as cash
+            (Pay by Card) as card
+            (Pay on Pickup) as pop
+                ' payment inheritance
+                po <|-- cash
+                po <|-- card
+                po <|-- pop
+        }
+    }
+
+
+    package Menu {
+        a --> Menu
+        u --> (View Menu)
+        (Add Menu Item)
+        (Remove Menu Item)
+        (Change Menu Item Price)
+        (Change Menu Item Availability)
+        (Change Menu Item Image)
+        (Change Menu Item Description)
+        (Change Menu Item Name)
+        (Change Menu Name)
+        (Change Menu Description)
+        (Change Menu Validity)
+    }
+    
+
+    package Cart {
+        c ------> Cart
+        (View Cart)
+        (Add Menu Item to Cart)
+        (Remove Menu Item from Cart)
+        (Change Cart Item Qunatity)
+
+    }
+    
+    package Favorite {
+        c ---> Favorite
+        (View Favorite)
+        (Add Menu Item to Favorite)
+        (Remove Menu Item to Favorite)
+    }
+
+
+    package Stock {
+        a --> Stock
+        (Change Stock Item Quantity)
+        (Add Stock Item)
+        (Remove Stock Item)
+
+    }
+}
+@enduml
