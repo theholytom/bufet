@@ -1,93 +1,166 @@
 # BufetCore
 
+## Popis aplikace
 
+Aplikace představuje jednoduchý objednávkový systém pro školní bufet obohacený o možnost spravovat skladové zásoby bufetu. Student má možnost vyhnout se frontě a objednat si občerstvení na předem ujednaný čas. Po vytvoření objednávky bude nucen zaplatit přes QR kód, který mu bude vygenerován. V ideálním případě by na druhé straně (prodávající) fungovala automatická kontrola přes API libovolné banky, avšak víme, že tento bod nebudeme schopni splnit. Proto bude fungovat ruční kontrola od prodávajícího, přičemž při přijetí platby se posune stav objednávky na straně kupce do fáze *Objednávka byla zaplacena*. Prodávající následně potvrdí připravení objednávky na určitý čas. Rádi bychom řešili i realtime změny v napojení např. na [Socket.io](https://socket.io/), kdyby zákazník viděl změny objednávky bez nutnosti ruční aktualizace.
 
-## Getting started
+## Motivace
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Motivací je nám nekončící čekání ve školním bufetu. Myslíme si, že efektivním objednávkovým systémem lze tento problém eliminovat.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Architektura
 
-## Add your files
+Architektura aplikace Bufet je založena na moderním přístupu odděleného frontendu (BufetApp) a backendu (BufetCore), který umožňuje snadný rozvoj, škálování a údržbu systému.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+### Frontend
 
-```
-cd existing_repo
-git remote add origin https://gitlab.fel.cvut.cz/drdasimo/bufetcore.git
-git branch -M main
-git push -uf origin main
-```
+Frontendová část je implementována ve frameworku Vue.js. Vue zajišťuje responsivní a interaktivní uživatelské rozhraní, které umožňuje studentům pohodlně vytvářet a sledovat své objednávky. Mezi hlavní funkce frontendu patří:
 
-## Integrate with your tools
+* výběr a objednání produktů z nabídky bufetu
+* generování QR kódu pro platbu
+* zobrazení stavu objednávky v reálném čase (v budoucnu pomocí Socket.io)
+* přístup pro prodávajícího ke správě objednávek a skladových zásob
 
-- [ ] [Set up project integrations](https://gitlab.fel.cvut.cz/drdasimo/bufetcore/-/settings/integrations)
+### Backend
 
-## Collaborate with your team
+Backend je postaven na Spring Boot REST API, které slouží jako jádro aplikace a zajišťuje:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+* správu objednávek, jejich stavů a propojení s uživateli
+* správu produktů a skladových zásob
+* autentizaci a autorizaci uživatelů
+* logiku validace a aktualizace stavu objednávek (např. při přijetí platby)
+* komunikaci se Socket serverem pro realtime aktualizace (v případě implementace)
 
-## Test and Deploy
+### Komunikace mezi frontendem a backendem
 
-Use the built-in continuous integration in GitLab.
+Frontend a backend spolu komunikují pomocí REST API. Výměna dat probíhá ve formátu JSON, přičemž frontend odesílá požadavky a z backendu přijímá odpovědi, které pak zpracovává a zobrazuje uživateli.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Budoucí rozšíření
 
-***
+Architektura počítá s možností nasazení:
 
-# Editing this README
+* real-time aktualizací přes WebSockety (např. Socket.io na straně frontendu a Spring WebSocket backend)
+* připojení k externím API (např. bankovní ověření platby)
+* notifikací (např. e-mail, push notifikace)
+* admin rozhraní pro správu bufetu (uživatelé, produkty, statistiky)
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Funkční požadavky
 
-## Suggestions for a good README
+1. **Registrace a přihlášení uživatele**  
+   Uživatel se může registrovat, přihlásit a spravovat svůj účet (změna hesla, e-mailu, smazání účtu).
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+2. **Zobrazení nabídky a přidání položek do košíku**  
+   Uživatel (vč. prodávajícího, pro lokální prodej) může procházet nabídku bufetu a přidávat produkty do svého košíku.
 
-## Name
-Choose a self-explaining name for your project.
+3. **Vytvoření objednávky**  
+   Uživatel (vč. prodávajícího) může odeslat objednávku, která je uložena na serveru a propojena s jeho účtem.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+4. **Generování QR kódu pro platbu**  
+   Po vytvoření objednávky se automaticky vygeneruje QR kód pro platbu.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+5. **Ruční potvrzení platby prodávajícím**  
+   Prodávající může ručně potvrdit přijetí platby, čímž se objednávka označí jako „zaplacena“.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+6. **Označení objednávky jako připravené**  
+   Prodávající může aktualizovat stav objednávky na „připraveno k vyzvednutí“.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+7. **Real-time aktualizace stavu objednávky**  
+   Zákazník uvidí stav objednávky v reálném čase díky napojení na WebSocket server.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+8. **Správa uživatelů manažerem**  
+   Manažer může přidávat, upravovat, blokovat a mazat uživatelské účty.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+9. **Správa nabídky a skladu**  
+   Manažer může přidávat nové položky nabídky a kontrolovat dostupnost produktů na skladu.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+10. **Vytvoření menu**  
+    Manažer může vytvářet menu z dostupných položek na skladě.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+11. **Přidání položek do oblíbených**  
+    Uživatel si může ukládat oblíbené produkty pro rychlejší přístup v budoucnu.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Nefunkční požadavky
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+1. **Dostupnost**  
+   Systém by měl být dostupný minimálně 99 % času během pracovních dní.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+2. **Výkon**  
+   Aplikace musí odpovědět na běžný požadavek (např. vytvoření objednávky) do 2 sekund v 95 % případů.
 
-## License
-For open source projects, say how it is licensed.
+3. **Škálovatelnost**  
+   Architektura aplikace musí podporovat jednoduché škálování (více uživatelů, více zařízení).
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+4. **Bezpečnost**  
+   Aplikace musí využívat HTTPS, autentizaci a ochranu dat v souladu s GDPR.
+
+5. **Modularita systému**  
+   Backend musí být rozdělen do jasně oddělených služeb a vrstev (např. OrderService, PaymentService, UserService).
+
+6. **Podpora real-time komunikace**  
+   Backend musí být připraven na implementaci WebSocketů pro zasílání živých aktualizací.
+
+7. **Kompatibilita napříč prohlížeči a zařízeními**  
+   Frontend musí běžet na moderních desktopových i mobilních prohlížečích (Chrome, Firefox, Safari, Edge).
+
+8. **Logování a audit**  
+    Všechny důležité akce musí být logovány – pro účely ladění, kontroly a auditu.
+
+## Návrh
+
+V úvodní fázi tvorby aplikace proběhla pečlivá analýza dané problematiky. Výstupem jsou následující diagramy:
+
+### UML Class Diagram
+
+Class diagram specifikuje entity, se kterými v rámci aplikaci pracuje, a vztahy mezi nimi.
+
+![uml class diagram](architecture/class/image.png)
+
+### UML Use-case Diagram
+
+Use-case diagram definuje, které případy užití musí systém podporovat a kterým aktérů se tyto případy užití týkají.
+
+![uml use-case diagram](architecture/use-case/image.png)
+
+### UML Component Diagram
+
+Smyslem component diagramu je popsat z jakých logických celků se systém skládá.
+
+![uml component diagram](architecture/component/image.png)
+
+### UML Sequence Diagramy
+
+Sekvenční diagramy mají za cíl v detailu modelovat komunikaci mezi jednotlivými vrstvami systému v čase.
+
+#### Přidání položky do Menu
+
+Tento diagram modeluje proces přidání položky do Menu.
+
+![uml sequence diagram - menu item addtion](architecture/sequence/menu_item_addition/image.png)
+
+#### Vytvoření objednávky
+
+Tento diagram modeluje proces vytvoření objednávky včetně přidání položky do košíku.
+
+![uml sequence diagram - order creation](architecture/sequence/order_creation/image.png)
+
+#### Příprava objednávky
+
+Tento diagram modeluje proces přípravy objednávky pro vyzvednutí.
+
+![uml sequence diagram - order preparantion](architecture/sequence/order_preparation/image.png)
+
+#### Vytvoření účtu prodejce
+
+Tento diagram modeluje proces vytvoření nového účtu prodejce.
+
+![uml sequence diagram - shop assistant account creation](architecture/sequence/shop-assistant_account_creation/image.png)
+
+### Role / Aktéři
+
+Jak lze poznat již z diagramů, aplikace podporuje tři druhy uživatelů:
+
+- **Zákazník** -> zákazníkem je např. student, který se rozhodne pro využití aplikace za účelem vytvoření objednávky v bufetu
+
+- **Prodejce** -> prodejcem se rozumí zaměstnanec bufetu, který se stará o obsluhu zákazníků a výdej objednávek, avšak nemá oprávnění pro práci s nabídkou a skladem
+
+- **Manažer / Vedoucí směny** -> manažer je nadřízeným pracovníkem prodejce, tudíž má kromě oprávnění prodejce také několik opránění navíc (viz use-case diagram)
