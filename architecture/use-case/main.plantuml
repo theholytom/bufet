@@ -6,12 +6,12 @@ actor :Shop Assistant: as sa
 
 actor Customer as c
 
-actor Admin as a
+actor Manager as a
 
 ' Actor Inheritance
 u <|-- sa
 u <|-- c
-u <|-- a
+sa <|-- a
 
 package App {
     left to right direction
@@ -20,7 +20,6 @@ package App {
         u --> Common
         (Log in)
         (Log out)
-        (Register)
         (Change Password)
         (Change email)
         (Delete User Account)
@@ -31,6 +30,7 @@ package App {
         c --> CustomerDetails
         (Change Address)
         (Change Phone Number)
+        (Register)
     }
     
 
@@ -44,9 +44,8 @@ package App {
     
 
     package Order {
-        c --> Order
-        (View Order) as vo
-            u --> vo
+        u --> Order
+        (View Order)
         (Pick Up Order)
         (Complete Order)
         (Cancel Order) as cancel
@@ -86,16 +85,16 @@ package App {
     
 
     package Cart {
-        c ------> Cart
+        u --> Cart
         (View Cart)
         (Add Menu Item to Cart)
-        (Remove Menu Item from Cart)
-        (Change Cart Item Qunatity)
+        (Remove Item from Cart)
+        (Change Item Qunatity)
 
     }
     
     package Favorite {
-        c ---> Favorite
+        c --> Favorite
         (View Favorite)
         (Add Menu Item to Favorite)
         (Remove Menu Item to Favorite)
@@ -107,7 +106,7 @@ package App {
         (Change Stock Item Quantity)
         (Add Stock Item)
         (Remove Stock Item)
-
     }
+
 }
 @enduml
