@@ -1,0 +1,45 @@
+@startuml
+
+component "Front-end" as fe {
+
+    node "Presentation layer" as presentation {
+        frame "Admin Console"
+        frame "Customer Interface"
+        frame "Shop Assitant Interface"
+    }
+    
+}
+
+component "Back-end" as be {
+    node "Data layer" {
+        database "PostgreSQL" as db
+    }
+
+    node "Persistence layer" as persistence {
+
+    }
+
+    node "Business layer" as b {
+
+    }
+
+    persistence -- b
+    db -- persistence
+
+    
+}
+
+() "user interaction" as ui
+() "data"
+
+fe -- ui
+be -up- data
+
+fe ..> data
+be .up..> ui
+
+
+
+
+
+@enduml
