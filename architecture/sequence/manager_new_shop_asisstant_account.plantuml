@@ -1,0 +1,22 @@
+@startuml
+
+actor "Manager" as M
+participant "Frontend"
+participant "BufetCore"
+participant "UserService"
+participant "Database"
+
+M -> Frontend : Inputs assistant account data
+Frontend -> BufetCore : POST /users/create-assistant
+BufetCore -> UserService : Create Shop Assistant
+UserService -> Database : Save new user
+Database --> UserService : OK
+UserService --> BufetCore : Confirmation
+BufetCore --> Frontend : OK
+Frontend --> M : Confirmation
+note right of M
+    Manager receives confirmation
+    that the new shop assistant account has been created
+end note
+
+@enduml

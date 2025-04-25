@@ -1,0 +1,27 @@
+@startuml
+
+actor "Manager" as M
+participant "Frontend"
+participant "BufetCore"
+participant "MenuService"
+participant "StockService"
+participant "Database"
+
+M -> Frontend : Inputs new menu item
+Frontend -> BufetCore : POST /menu/addItem
+BufetCore -> MenuService : Create new item
+MenuService -> StockService : Check stock availability
+StockService -> Database : Get stock items
+Database --> StockService : Stock data
+StockService --> MenuService : Stock OK
+MenuService -> Database : Save new item
+Database --> MenuService : OK
+MenuService --> BufetCore : Confirmation
+BufetCore --> Frontend : OK
+Frontend --> M : Confirmation
+note right of M
+    Manager receives confirmation
+    that the new menu item has been added
+end note
+
+@enduml
