@@ -1,0 +1,39 @@
+@startuml
+actor "Student (Customer)" as Customer
+actor "Shop Assistant" as ShopAssistant
+participant "Frontend"
+participant "BufetCore"
+participant "OrderService"
+participant "PaymentService"
+participant "QRGenerator"
+participant "Database"
+
+Customer -> Frontend : choose a menu items
+Frontend -> BufetCore : POST /cart/addItems
+BufetCore -> OrderService : add items to cart
+OrderService -> Database : save cart
+Database --> OrderService : OK
+OrderService --> BufetCore : cart updated
+BufetCore --> Frontend : cart updated
+Frontend --> Customer : view cart
+Customer -> Frontend : checkout
+Frontend -> BufetCore : POST /order
+BufetCore -> OrderService : create order
+OrderService -> Database : save order
+Database --> OrderService : OK
+OrderService --> BufetCore : order created
+BufetCore -> QRGenerator : generate QR code for payment
+QRGenerator --> BufetCore : QR code
+BufetCore --> Frontend : QR code
+Frontend --> Customer : view QR code for payment
+
+== ruční potvrzení platby prodávajícím ==
+
+ShopAssistant -> BufetCore : PATCH /order/{id}/confirm-payment
+BufetCore -> PaymentService : confirm payment
+PaymentService -> OrderService : update order status to "Paid"
+OrderService -> Database : update status
+Database --> OrderService : OK
+OrderService --> BufetCore : OK
+BufetCore --> ShopAssistant : confirmation
+@enduml
