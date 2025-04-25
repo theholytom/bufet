@@ -10,7 +10,7 @@ Motivací je nám nekončící čekání ve školním bufetu. Myslíme si, že e
 
 ## Architektura
 
-Architektura aplikace Bufet je založena na moderním přístupu odděleného frontendu (BufetApp) a backendu (BufetCore), který umožňuje snadný rozvoj, škálování a údržbu systému.
+Architektura aplikace Bufet je založena na moderním přístupu odděleného frontendu (BufetApp) a backendu (BufetCore), který umožňuje snadný rozvoj, škálování a údržbu systému. Apliakce využívá **vícevrstvou architekturu**.
 
 ### Frontend
 
