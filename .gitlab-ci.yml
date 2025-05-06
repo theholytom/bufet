@@ -34,10 +34,20 @@ build_bufet:
     MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   script:
     - cd bufetcore_api
-    - mvn clean compile
-  rules:
-    - changes:
-        - bufetcore_api/**
+    - mvn clean package
+    # Získání verze z pom.xml
+    - VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+    # Přejmenování artefaktu (uprav podle názvu generovaného jar souboru)
+    - mv target/*.jar target/bufetcore-$VERSION.jar
+    # Uložení verze do .env pro další joby
+    - echo "APP_VERSION=$VERSION" >> build.env
+  artifacts:
+    paths:
+      - bufetcore_api/target/bufetcore-*.jar
+      - bufetcore_api/build.env
+    reports:
+      dotenv: bufetcore_api/build.env
+    name: "bufetcore-$CI_COMMIT_SHORT_SHA"
 
 test_bufet:
   stage: test
