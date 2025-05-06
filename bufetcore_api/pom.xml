@@ -118,15 +118,12 @@
                 <artifactId>gitflow-maven-plugin</artifactId>
                 <version>1.21.0</version>
                 <configuration>
-                    <productionBranch>main</productionBranch>
-                    <developmentBranch>develop</developmentBranch>
-                    <releaseVersion>${project.version}</releaseVersion>
-                    <developmentVersion>${project.version}-SNAPSHOT</developmentVersion>
-                    <tagName>${project.artifactId}-${project.version}</tagName>
-                    <tagMessage>Release ${project.version}</tagMessage>
+                    <gitFlowConfig>
+                        <productionBranch>main</productionBranch>
+                        <developmentBranch>develop</developmentBranch>
+                    </gitFlowConfig>
                 </configuration>
             </plugin>
         </plugins>
     </build>
-
 </project>
