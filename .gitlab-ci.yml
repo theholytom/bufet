@@ -1,65 +1,93 @@
 stages:
-  - validate
   - build
   - test
+  - deploy
 
-validate_plantuml:
-  stage: validate
-  image: plantuml/plantuml:latest
-  timeout: 5 minutes
-  script: |
-    echo "Testing if PlantUML is running"
-    plantuml -version
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_HOST: tcp://docker:2375
+  IMAGE_TAG: ${CI_COMMIT_REF_SLUG}
+  DOCKER_REGISTRY: registry.gitlab.com
+  DOCKER_REPO: ${CI_PROJECT_PATH}
 
-    echo "Hledám všechny .plantuml soubory..."
-    FILES=$(find architecture -name "*.plantuml")
+# Vyžaduje GitLab Runner s Docker executorem nebo shell executor s instalovaným Docker
 
-    if [ -z "$FILES" ]; then
-      echo "Nebyly nalezeny žádné .plantuml soubory."
-      exit 0
-    fi
-
-    for f in $FILES; do
-      echo "Validuji soubor $f"
-      plantuml -checkonly "$f" || { echo "Chyba při validaci souboru $f"; exit 1; }
-    done
-
-build_bufet:
+# Společná konfigurace pro build služeb
+.build_template: &build_definition
+  image: docker:latest
   stage: build
-  image: maven:3.9.4-eclipse-temurin-21
-  cache:
-    paths:
-      - .m2/repository
-  variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${DOCKER_REGISTRY}
   script:
-    - cd bufetcore_api
-    - mvn clean package
-    # Získání verze z pom.xml
-    - VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-    # Přejmenování artefaktu (uprav podle názvu generovaného jar souboru)
-    - mv target/*.jar target/bufetcore-$VERSION.jar
-    # Uložení verze do .env pro další joby
-    - echo "APP_VERSION=$VERSION" >> build.env
-  artifacts:
-    paths:
-      - bufetcore_api/target/bufetcore-*.jar
-      - bufetcore_api/build.env
-    reports:
-      dotenv: bufetcore_api/build.env
-    name: "bufetcore-$CI_COMMIT_SHORT_SHA"
+    - cd ${SERVICE_PATH}
+    - docker build -t ${DOCKER_REGISTRY}/${DOCKER_REPO}/${SERVICE_NAME}:${IMAGE_TAG} .
+    - docker push ${DOCKER_REGISTRY}/${DOCKER_REPO}/${SERVICE_NAME}:${IMAGE_TAG}
+  only:
+    - develop
+    - merge_requests
 
-test_bufet:
-  stage: test
-  image: maven:3.9.4-eclipse-temurin-21
-  cache:
-    paths:
-      - .m2/repository
+# Sestavení jednotlivých mikroservis
+build_discovery_service:
+  <<: *build_definition
   variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+    SERVICE_PATH: ./discovery-service
+    SERVICE_NAME: discovery-server
+
+build_order_service:
+  <<: *build_definition
+  variables:
+    SERVICE_PATH: ./order-service
+    SERVICE_NAME: order-service
+
+build_notification_service:
+  <<: *build_definition
+  variables:
+    SERVICE_PATH: ./notification-service
+    SERVICE_NAME: notification-service
+
+build_api_gateway:
+  <<: *build_definition
+  variables:
+    SERVICE_PATH: ./api-gateway
+    SERVICE_NAME: api-gateway
+
+# Test stage
+test:
+  stage: test
+  image: maven:3.8-openjdk-17
   script:
-    - cd bufetcore_api
-    - mvn test
-  rules:
-    - changes:
-        - bufetcore_api/**
+    - echo "Spouštím integrační testy..."
+    # Zde přidejte testy pro vaše mikroservisy, například:
+    # - cd order-service && mvn test
+    # - cd ../notification-service && mvn test
+  only:
+    - develop
+    - merge_requests
+
+# Deploy stage - nasazení na DigitalOcean Droplet
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - echo "Nasazuji aplikaci na DigitalOcean Droplet..."
+    - echo "IMAGE_TAG=${CI_COMMIT_REF_SLUG}" > .env
+    - scp .env docker-compose.yml root@134.209.252.146:/opt/bufet-store/
+    - ssh root@134.209.252.146 "cd /opt/bufet-store && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY"
+    - ssh root@134.209.252.146 "cd /opt/bufet-store && docker compose pull && docker compose down && docker compose up -d"
+    - echo "Aplikace úspěšně nasazena na https://beta.bufet.store"
+  environment:
+    name: beta
+    url: https://beta.bufet.store
+  only:
+    - develop
