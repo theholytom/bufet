@@ -30,7 +30,7 @@ variables:
 build_discovery_service:
   <<: *build_definition
   variables:
-    SERVICE_PATH: ./discovery-service
+    SERVICE_PATH: ./discovery-server
     SERVICE_NAME: discovery-server
 
 build_order_service:
