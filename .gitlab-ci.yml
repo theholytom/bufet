@@ -77,11 +77,9 @@ deploy:
     - echo "Nasazuji aplikaci na DigitalOcean Droplet..."
     - echo "IMAGE_TAG=${CI_COMMIT_REF_SLUG}" > .env
     - |
-      ssh root@134.209.252.146 "cat > /opt/bufet-store/.env" <<EOF
-      IMAGE_TAG=${CI_COMMIT_REF_SLUG}
-      DOCKER_REGISTRY=registry.gitlab.fel.cvut.cz:5000
-      DOCKER_REPO=drdasimo/bufetcore
-      EOF
+      ssh root@134.209.252.146 "echo IMAGE_TAG=${CI_COMMIT_REF_SLUG} > /opt/bufet-store/.env && \
+      echo DOCKER_REGISTRY=registry.gitlab.fel.cvut.cz:5000 >> /opt/bufet-store/.env && \
+      echo DOCKER_REPO=drdasimo/bufetcore >> /opt/bufet-store/.env"
     - cat docker-compose.yml | ssh root@134.209.252.146 "cat > /opt/bufet-store/docker-compose.yml"
     - ssh root@134.209.252.146 "cd /opt/bufet-store && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY"
     - ssh root@134.209.252.146 "cd /opt/bufet-store && docker-compose pull && docker-compose down && docker-compose up -d"
