@@ -25,9 +25,6 @@ variables:
     - cd ${SERVICE_PATH}
     - docker build -t ${DOCKER_REGISTRY}/${DOCKER_REPO}/${SERVICE_NAME}:${IMAGE_TAG} .
     - docker push ${DOCKER_REGISTRY}/${DOCKER_REPO}/${SERVICE_NAME}:${IMAGE_TAG}
-  only:
-    - develop
-    - merge_requests
 
 # Sestavení jednotlivých mikroservis
 build_discovery_service:
@@ -89,5 +86,3 @@ deploy:
   environment:
     name: beta
     url: https://beta.bufet.store
-  only:
-    - develop
