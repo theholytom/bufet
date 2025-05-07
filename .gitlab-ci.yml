@@ -60,9 +60,6 @@ test:
     # Zde přidejte testy pro vaše mikroservisy, například:
     # - cd order-service && mvn test
     # - cd ../notification-service && mvn test
-  only:
-    - develop
-    - merge_requests
 
 # Deploy stage - nasazení na DigitalOcean Droplet
 deploy:
@@ -79,9 +76,9 @@ deploy:
   script:
     - echo "Nasazuji aplikaci na DigitalOcean Droplet..."
     - echo "IMAGE_TAG=${CI_COMMIT_REF_SLUG}" > .env
-    - scp .env docker-compose.yml root@$DROPLET_IP:/opt/bufet-store/
-    - ssh root@$DROPLET_IP "cd /opt/bufet-store && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY"
-    - ssh root@$DROPLET_IP "cd /opt/bufet-store && docker compose pull && docker compose down && docker compose up -d"
+    - scp .env docker-compose.yml root@134.209.252.146:/opt/bufet-store/
+    - ssh root@134.209.252.146 "cd /opt/bufet-store && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $DOCKER_REGISTRY"
+    - ssh root@134.209.252.146 "cd /opt/bufet-store && docker compose pull && docker compose down && docker compose up -d"
     - echo "Aplikace úspěšně nasazena na https://beta.bufet.store"
   environment:
     name: beta
