@@ -8,7 +8,7 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
   IMAGE_TAG: ${CI_COMMIT_REF_SLUG}
-  DOCKER_REGISTRY: registry.gitlab.com
+  DOCKER_REGISTRY: registry.gitlab.fel.cvut.cz
   DOCKER_REPO: ${CI_PROJECT_PATH}
 
 # Vyžaduje GitLab Runner s Docker executorem nebo shell executor s instalovaným Docker
