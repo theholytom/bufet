@@ -1,9 +1,9 @@
 version: '3'
 
 services:
-  discovery-service:
+  discovery-server:
     image: ${DOCKER_REGISTRY}/${DOCKER_REPO}/discovery-server:${IMAGE_TAG}
-    container_name: discovery-service
+    container_name: discovery-server
     ports:
       - "8761:8761"
     networks:
@@ -16,7 +16,7 @@ services:
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     depends_on:
-      - discovery-service
+      - discovery-server
     networks:
       - bufet-net
     restart: always
@@ -27,7 +27,7 @@ services:
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     depends_on:
-      - discovery-service
+      - discovery-server
     networks:
       - bufet-net
     restart: always
@@ -40,7 +40,7 @@ services:
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     depends_on:
-      - discovery-service
+      - discovery-server
     networks:
       - bufet-net
     restart: always
