@@ -1,5 +1,4 @@
 version: '3'
-
 services:
   discovery-server:
     image: ${DOCKER_REGISTRY}/${DOCKER_REPO}/discovery-server:${IMAGE_TAG}
