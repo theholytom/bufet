@@ -1,0 +1,67 @@
+@startuml
+skinparam componentStyle rectangle
+actor Client
+' Hlavní komponenty
+component "API Gateway" as Gateway
+component "Eureka Server" as Eureka
+component "Kafka Broker\n(Topics: order-events, stock-events)" as Kafka
+' Funkční mikroslužby
+component "Order Service" as Order
+component "Inventory Service" as Inventory
+component "Menu Service" as Menu
+component "User Service" as User
+component "Notification Service" as Notification
+component "Payment Service" as Payment
+component "Auth Service" as Auth
+component "Scheduler Service" as Scheduler
+
+' Databáze pro jednotlivé služby
+database "OrderDB" as OrderDB
+database "InventoryDB" as InventoryDB
+database "MenuDB" as MenuDB
+database "UserDB" as UserDB
+database "NotificationDB" as NotificationDB
+database "PaymentDB" as PaymentDB
+
+' Registrace do Eureky
+Gateway --> Eureka : Service lookup
+Order --> Eureka
+Inventory --> Eureka
+Menu --> Eureka
+User --> Eureka
+Notification --> Eureka
+Payment --> Eureka
+Auth --> Eureka
+Scheduler --> Eureka
+
+' Klient komunikuje přes gateway
+Client --> Gateway : HTTP(S) požadavky
+
+' Gateway směruje požadavky
+Gateway --> Auth
+Gateway --> Order
+Gateway --> User
+Gateway --> Menu
+Gateway --> Inventory
+Gateway --> Payment
+
+' Komunikace mezi službami (příklad)
+Order --> Payment : Ověření platby
+Order --> Inventory : Rezervace položek
+Order ..> Kafka : Publish OrderCreated
+Inventory ..> Kafka : Publish StockUpdated
+Notification ..> Kafka : Subscribe OrderCreated
+
+' Scheduler spouští naplánované úlohy
+Scheduler --> Order : Zavření nevyzvednutých
+Scheduler --> Menu : Rotace denní nabídky
+
+' Propojení služeb s jejich databázemi
+Order --> OrderDB
+Inventory --> InventoryDB
+Menu --> MenuDB
+User --> UserDB
+Notification --> NotificationDB
+Payment --> PaymentDB
+Auth --> UserDB : Sdílená databáze s User Service
+@enduml
