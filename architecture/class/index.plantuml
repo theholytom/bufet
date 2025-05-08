@@ -165,14 +165,6 @@ package "Inventory Service" {
     + updateItem(details: Map): void
     + isLowStock(): boolean
   }
-  
-  class MenuItemIngredient {
-    - menuItemId: Integer
-    - stockItemId: Integer
-    - quantity: double
-  }
-  
-  StockItem "1" -- "*" MenuItemIngredient : used in
 }
 
 ' Notification Service
@@ -195,5 +187,6 @@ Customer .. Order : references by ID >
 MenuItem .. OrderItem : references by ID >
 MenuItem .. CartItem : references by ID >
 StockItem .. Favorite : references by ID >
+StockItem .. MenuItem : references by ID >
 Payment .. Order : references by ID >
 @enduml
