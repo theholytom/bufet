@@ -194,6 +194,6 @@ User "1" -- "*" Order : places >
 Customer .. Order : references by ID >
 MenuItem .. OrderItem : references by ID >
 MenuItem .. CartItem : references by ID >
-MenuItem .. Favorite : references by ID >
+StockItem .. Favorite : references by ID >
 Payment .. Order : references by ID >
 @enduml
