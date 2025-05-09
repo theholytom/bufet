@@ -1,0 +1,177 @@
+@startuml
+skinparam backgroundColor white
+skinparam componentStyle uml2
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam stereotypeCBackgroundColor #A9DCDF
+skinparam componentBorderColor #2C3E50
+skinparam databaseBorderColor #2C3E50
+skinparam rectangleBorderColor #2C3E50
+skinparam arrowColor #2C3E50
+skinparam linetype ortho
+
+'Definice barev pro domény
+!$CORE_COLOR = "#E1F5FE"
+!$ORDER_COLOR = "#E8F5E9"
+!$PRODUCT_COLOR = "#FFF3E0"
+!$USER_COLOR = "#F3E5F5"
+!$SUPPORT_COLOR = "#EFEBE9"
+
+'Klient
+actor "Client" as Client
+
+'Externí systémy
+cloud "External Systems" {
+  [Payment Gateway] as PaymentGateway
+}
+
+'Infrastruktura
+rectangle "Core Infrastructure" as CoreInfra $CORE_COLOR {
+  component "API Gateway" as Gateway <<Spring Cloud Gateway>> {
+    portin "HTTPS" as GatewayIn
+    portout "Internal" as GatewayOut
+  }
+  component "Service Discovery" as Eureka <<Eureka Server>> {
+    portin "Registration" as EurekaIn
+  }
+  queue "Message Broker" as Kafka <<Kafka>> {
+    portin "Publish" as KafkaIn
+    portout "Subscribe" as KafkaOut
+  }
+  component "Auth Service" as Auth <<JWT>> {
+    portin "Auth API" as AuthIn
+    portout "DB" as AuthOut
+  }
+  database "UserDB" as UserDB <<PostgreSQL>> {
+    portin "Connection" as UserDBIn
+  }
+
+  Auth -- AuthOut
+  AuthOut -- UserDBIn
+}
+
+'Objednávkový systém
+rectangle "Order Management" as OrderManagement $ORDER_COLOR {
+  component "Order Service" as Order <<Spring Boot>> {
+    portin "REST API" as OrderIn
+    portout "DB" as OrderOut
+    portout "Kafka" as OrderKafka
+    portout "External" as OrderExternal
+  }
+  component "Payment Service" as Payment <<Spring Boot>> {
+    portin "REST API" as PaymentIn
+    portout "DB" as PaymentOut
+    portout "External" as PaymentExternal
+  }
+  database "OrderDB" as OrderDB <<PostgreSQL>> {
+    portin "Connection" as OrderDBIn
+  }
+  database "PaymentDB" as PaymentDB <<PostgreSQL>> {
+    portin "Connection" as PaymentDBIn
+  }
+
+  Order -- OrderOut
+  OrderOut -- OrderDBIn
+  Payment -- PaymentOut
+  PaymentOut -- PaymentDBIn
+}
+
+'Správa produktů
+rectangle "Product Management" as ProductManagement $PRODUCT_COLOR {
+  component "Inventory Service" as Inventory <<Spring Boot>> {
+    portin "REST API" as InventoryIn
+    portout "DB" as InventoryOut
+    portout "Kafka" as InventoryKafka
+  }
+  component "Menu Service" as Menu <<Spring Boot>> {
+    portin "REST API" as MenuIn
+    portout "DB" as MenuOut
+  }
+  database "InventoryDB" as InventoryDB <<PostgreSQL>> {
+    portin "Connection" as InventoryDBIn
+  }
+  database "MenuDB" as MenuDB <<PostgreSQL>> {
+    portin "Connection" as MenuDBIn
+  }
+
+  Inventory -- InventoryOut
+  InventoryOut -- InventoryDBIn
+  Menu -- MenuOut
+  MenuOut -- MenuDBIn
+}
+
+'Správa uživatelů
+rectangle "User Managemnt" as UserManagement $USER_COLOR {
+  component "User Service" as User <<Spring Boot>> {
+    portin "REST API" as UserIn
+    portout "DB" as UserOut
+  }
+
+  User -- UserOut
+  UserOut -- UserDBIn
+}
+
+'Podpůrné služby
+rectangle "Support Services" as SupportServices $SUPPORT_COLOR {
+  component "Notification Service" as Notification <<Spring Boot>> {
+    portin "Kafka" as NotificationIn
+    portout "DB" as NotificationOut
+  }
+  component "Scheduler Service" as Scheduler <<Spring Boot>> {
+    portin "Cron" as SchedulerIn
+    portout "REST API" as SchedulerOut
+  }
+  database "NotificationDB" as NotificationDB <<PostgreSQL>> {
+    portin "Connection" as NotificationDBIn
+  }
+
+  Notification -- NotificationOut
+  NotificationOut -- NotificationDBIn
+}
+
+'Připojení klienta
+Client -- GatewayIn
+
+'Registrace služeb
+EurekaIn <-- Order
+EurekaIn <-- Inventory
+EurekaIn <-- Menu
+EurekaIn <-- User
+EurekaIn <-- Notification
+EurekaIn <-- Payment
+EurekaIn <-- Auth
+EurekaIn <-- Scheduler
+
+'Směrování API Gateway
+GatewayOut --> AuthIn
+GatewayOut --> OrderIn
+GatewayOut --> UserIn
+GatewayOut --> MenuIn
+GatewayOut --> InventoryIn
+GatewayOut --> PaymentIn
+
+'Komunikace mezi službami
+OrderIn <-- SchedulerOut : Zavření nevyzvednutých objednávek
+MenuIn <-- SchedulerOut : Rotace denní nabídky
+OrderIn --> PaymentIn : Ověření platby
+OrderIn --> InventoryIn : Rezervace položek
+
+'Kafka komunikace
+OrderKafka --> KafkaIn : Publish OrderCreated
+InventoryKafka --> KafkaIn : Publish StockUpdated
+KafkaOut --> NotificationIn : Subscribe OrderCreated
+
+'Externí platební systém
+PaymentExternal --> PaymentGateway : Secure Connection
+OrderExternal --> PaymentGateway : Verify Payment Status
+
+'Legendy
+legend right
+  **BufetCore Component Diagram**
+  Document Version: 1.0
+  Last Updated: 2025-05-09
+endlegend
+
+@enduml
