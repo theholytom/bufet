@@ -38,7 +38,7 @@ Systém používá JWT tokeny pro autentizaci a autorizaci uživatelů. Auth Ser
 Kafka je využita pro event-driven komunikaci mezi službami, např. při vytvoření objednávky nebo aktualizaci skladu.
 
 ## 🔗 Integrace
-- **Externí platební brána**: Payment i Order Service komunikují s externím systémem pro ověření platby.
+- **Externí platební brána**: Payment i Order Service komunikují s externím systémem pro ověření platby. Toto není přemětem semestrální práce.
 
 ## 🧪 Testování a nasazení
 Každá mikroslužba je samostatně testovatelná a nasaditelná. Komunikace probíhá přes HTTP REST nebo Kafka.
