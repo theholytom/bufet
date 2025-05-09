@@ -121,4 +121,32 @@ Pro lepší pochopení architektury doporučujeme projít [Component Diagram](./
 8. **Logování a audit**  
    Všechny důležité akce musí být logovány – pro účely ladění, kontroly a auditu.
 
+### UML Class Diagram
+
+Class diagram specifikuje entity, se kterými v rámci aplikaci pracuje, a vztahy mezi nimi.
+
+![uml class diagram](architecture/class/image.png)
+
+### UML Use-case Diagram
+
+Use-case diagram definuje, které případy užití musí systém podporovat a kterým aktérů se tyto případy užití týkají.
+
+![uml use-case diagram](architecture/use-case/image.png)
+
+### UML Component Diagram
+
+Smyslem component diagramu je popsat z jakých logických celků se systém skládá.
+
+![uml component diagram](architecture/component/image.png)
+
+### Role / Aktéři
+
+Jak lze poznat již z diagramů, aplikace podporuje tři druhy uživatelů:
+
+- **Zákazník** -> zákazníkem je např. student, který se rozhodne pro využití aplikace za účelem vytvoření objednávky v bufetu
+
+- **Prodejce** -> prodejcem se rozumí zaměstnanec bufetu, který se stará o obsluhu zákazníků a výdej objednávek, avšak nemá oprávnění pro práci s nabídkou a skladem
+
+- **Manažer / Vedoucí směny** -> manažer je nadřízeným pracovníkem prodejce, tudíž má kromě oprávnění prodejce také několik opránění navíc (viz use-case diagram)
+
 **BufetCore** © 2025 – Architektura založená na microservices pro efektivní správu školní kantýny.
