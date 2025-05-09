@@ -1,54 +1,70 @@
-# BufetCore
 
-## Popis aplikace
+# BufetCore - Microservices Architecture
 
-Aplikace představuje jednoduchý objednávkový systém pro školní bufet obohacený o možnost spravovat skladové zásoby bufetu. Student má možnost vyhnout se frontě a objednat si občerstvení na předem ujednaný čas. Po vytvoření objednávky bude nucen zaplatit přes QR kód, který mu bude vygenerován. V ideálním případě by na druhé straně (prodávající) fungovala automatická kontrola přes API libovolné banky, avšak víme, že tento bod nebudeme schopni splnit. Proto bude fungovat ruční kontrola od prodávajícího, přičemž při přijetí platby se posune stav objednávky na straně kupce do fáze *Objednávka byla zaplacena*. Prodávající následně potvrdí připravení objednávky na určitý čas. Rádi bychom řešili i realtime změny v napojení např. na [Socket.io](https://socket.io/), kdyby zákazník viděl změny objednávky bez nutnosti ruční aktualizace.
+BufetCore je moderní objednávkový systém pro školní bufet, přestavěný z monolitu do škálovatelné architektury založené na mikroslužbách na popud Pana vedoucího. Každá doména systému je reprezentována samostatnou službou, což zajišťuje lepší údržbu, flexibilitu a možnost nezávislého nasazení.
 
 ## Motivace
 
 Motivací je nám nekončící čekání ve školním bufetu. Myslíme si, že efektivním objednávkovým systémem lze tento problém eliminovat.
 
-## Architektura
+## 🔧 Architektura
 
-Architektura aplikace Bufet je založena na moderním přístupu odděleného frontendu (BufetApp) a backendu (BufetCore), který umožňuje snadný rozvoj, škálování a údržbu systému. Apliakce využívá **vícevrstvou architekturu**.
+Architektura je založena na Spring Bootu a Spring Cloud s využitím komponent jako API Gateway, Eureka (service discovery), Kafka a PostgreSQL databází. Služby komunikují mezi sebou pomocí REST API nebo asynchronně přes Kafka eventy.
 
-### Frontend
+### 🧩 Core Infrastructure
+- **API Gateway** (Spring Cloud Gateway): Centrální vstupní bod do systému.
+- **Service Discovery** (Eureka): Registrace a vyhledávání služeb.
+- **Auth Service**: Ověřování uživatelů přes JWT.
+- **Message Broker** (Kafka): Asynchronní komunikace mezi službami.
 
-Frontendová část je implementována ve frameworku Vue.js. Vue zajišťuje responsivní a interaktivní uživatelské rozhraní, které umožňuje studentům pohodlně vytvářet a sledovat své objednávky. Mezi hlavní funkce frontendu patří:
+### 📦 Order Management
+- **Order Service**: Správa objednávek, rezervace zboží, komunikace s Payment a Inventory službami.
+- **Payment Service**: Správa plateb a integrace s externí platební bránou.
 
-* výběr a objednání produktů z nabídky bufetu
-* generování QR kódu pro platbu
-* zobrazení stavu objednávky v reálném čase (v budoucnu pomocí Socket.io)
-* přístup pro prodávajícího ke správě objednávek a skladových zásob
+### 🛒 Product Management
+- **Inventory Service**: Správa skladu, zajištění dostupnosti položek.
+- **Menu Service**: Správa denního menu a jeho rotace.
 
-### Backend
+### 👥 User Management
+- **User Service**: Správa dat o uživatelích.
 
-Backend je postaven na Spring Boot REST API, které slouží jako jádro aplikace a zajišťuje:
+### 🛠️ Support Services
+- **Notification Service**: Posílání notifikací na základě událostí (např. objednávka vytvořena).
+- **Scheduler Service**: Plánování úloh jako např. uzavření nevyzvednutých objednávek nebo rotace denní nabídky.
 
-* správu objednávek, jejich stavů a propojení s uživateli
-* správu produktů a skladových zásob
-* autentizaci a autorizaci uživatelů
-* logiku validace a aktualizace stavu objednávek (např. při přijetí platby)
-* komunikaci se Socket serverem pro realtime aktualizace (v případě implementace)
+## 🗃️ Databáze
+Každá služba má vlastní databázi (PostgreSQL), což zajišťuje izolaci dat a umožňuje nezávislý vývoj a správu datových modelů.
 
-### Komunikace mezi frontendem a backendem
+## 🔐 Autentizace a autorizace
+Systém používá JWT tokeny pro autentizaci a autorizaci uživatelů. Auth Service je zodpovědná za vydávání tokenů.
 
-Frontend a backend spolu komunikují pomocí REST API. Výměna dat probíhá ve formátu JSON, přičemž frontend odesílá požadavky a z backendu přijímá odpovědi, které pak zpracovává a zobrazuje uživateli.
+## 🔄 Asynchronní zpracování
+Kafka je využita pro event-driven komunikaci mezi službami, např. při vytvoření objednávky nebo aktualizaci skladu.
 
-### Budoucí rozšíření
+## 🔗 Integrace
+- **Externí platební brána**: Payment i Order Service komunikují s externím systémem pro ověření platby. Toto není přemětem semestrální práce.
 
-Architektura počítá s možností nasazení:
+## 🧪 Testování a nasazení
+Každá mikroslužba je samostatně testovatelná a nasaditelná. Komunikace probíhá přes HTTP REST nebo Kafka.
 
-* real-time aktualizací přes WebSockety (např. Socket.io na straně frontendu a Spring WebSocket backend)
-* připojení k externím API (např. bankovní ověření platby)
-* notifikací (např. e-mail, push notifikace)
-* admin rozhraní pro správu bufetu (uživatelé, produkty, statistiky)
+## 📌 Plánované rozšíření
+- WebSockety pro real-time notifikace.
+- Admin dashboard.
+- Vícejazyčná podpora.
 
-## Funkční požadavky
+## 🎉 Release na beta server
+Při každém merge requestu do develop branche se pomocí Docker Compose nasadí aktuální microservisy na Dropplet na DigitalOcean. Nalézt ho poté můžeme na adrese [beta.bufet.store](https://beta.bufet.store). Testovací endpoint se nachází [zde](https://beta.bufet.store/notifications/helloEureka).
+
+## 🎶 Git Flow
+Pro správu našeho repozitáře využíváme principů gitflow.
+
+## 📝 Dokumentace
+Pro lepší pochopení architektury doporučujeme projít [Component Diagram](./architecture/component/index.plantuml). Avšak PlantUML pomalu přestává dávat nápor všech informací, i přes to lze ze zdrojového kódu samotného diagramu ledacos vyčíst.
+
+### Funkční požadavky
 
 1. **Registrace a přihlášení uživatele**  
    Uživatel se může registrovat, přihlásit a spravovat svůj účet (změna hesla, e-mailu, smazání účtu).
-
 2. **Zobrazení nabídky a přidání položek do košíku**  
    Uživatel (vč. prodávajícího, pro lokální prodej) může procházet nabídku bufetu a přidávat produkty do svého košíku.
 
@@ -79,7 +95,7 @@ Architektura počítá s možností nasazení:
 11. **Přidání položek do oblíbených**  
     Uživatel si může ukládat oblíbené produkty pro rychlejší přístup v budoucnu.
 
-## Nefunkční požadavky
+### Nefunkční požadavky
 
 1. **Dostupnost**  
    Systém by měl být dostupný minimálně 99 % času během pracovních dní.
@@ -103,11 +119,7 @@ Architektura počítá s možností nasazení:
    Frontend musí běžet na moderních desktopových i mobilních prohlížečích (Chrome, Firefox, Safari, Edge).
 
 8. **Logování a audit**  
-    Všechny důležité akce musí být logovány – pro účely ladění, kontroly a auditu.
-
-## Návrh
-
-V úvodní fázi tvorby aplikace proběhla pečlivá analýza dané problematiky. Výstupem jsou následující diagramy:
+   Všechny důležité akce musí být logovány – pro účely ladění, kontroly a auditu.
 
 ### UML Class Diagram
 
@@ -127,34 +139,6 @@ Smyslem component diagramu je popsat z jakých logických celků se systém skl�
 
 ![uml component diagram](architecture/component/image.png)
 
-### UML Sequence Diagramy
-
-Sekvenční diagramy mají za cíl v detailu modelovat komunikaci mezi jednotlivými vrstvami systému v čase.
-
-#### Přidání položky do Menu
-
-Tento diagram modeluje proces přidání položky do Menu.
-
-![uml sequence diagram - menu item addtion](architecture/sequence/menu_item_addition/image.png)
-
-#### Vytvoření objednávky
-
-Tento diagram modeluje proces vytvoření objednávky včetně přidání položky do košíku.
-
-![uml sequence diagram - order creation](architecture/sequence/order_creation/image.png)
-
-#### Příprava objednávky
-
-Tento diagram modeluje proces přípravy objednávky pro vyzvednutí.
-
-![uml sequence diagram - order preparantion](architecture/sequence/order_preparation/image.png)
-
-#### Vytvoření účtu prodejce
-
-Tento diagram modeluje proces vytvoření nového účtu prodejce.
-
-![uml sequence diagram - shop assistant account creation](architecture/sequence/shop-assistant_account_creation/image.png)
-
 ### Role / Aktéři
 
 Jak lze poznat již z diagramů, aplikace podporuje tři druhy uživatelů:
@@ -164,3 +148,5 @@ Jak lze poznat již z diagramů, aplikace podporuje tři druhy uživatelů:
 - **Prodejce** -> prodejcem se rozumí zaměstnanec bufetu, který se stará o obsluhu zákazníků a výdej objednávek, avšak nemá oprávnění pro práci s nabídkou a skladem
 
 - **Manažer / Vedoucí směny** -> manažer je nadřízeným pracovníkem prodejce, tudíž má kromě oprávnění prodejce také několik opránění navíc (viz use-case diagram)
+
+**BufetCore** © 2025 – Architektura založená na microservices pro efektivní správu školní kantýny.
