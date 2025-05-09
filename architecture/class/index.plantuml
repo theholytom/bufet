@@ -1,0 +1,192 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam package {
+  BackgroundColor LightGray
+  BorderColor Black
+}
+
+' User Service
+package "User Service" {
+  class User {
+    - id: Integer
+    - username: String
+    - password: String
+    - email: String
+    + login(): boolean
+    + logout(): void
+    + register(): boolean
+  }
+  
+  class Customer {
+    - id: Integer
+    - userId: Integer
+    - address: String
+    - phone: String
+    + addFavorite(itemId: Integer): void
+    + removeFavorite(itemId: Integer): void
+    + viewFavorites(): List<FavoriteDTO>
+  }
+  
+  class ShopAssistant {
+    - id: Integer
+    - userId: Integer
+    - position: String
+    + createProfile(): void
+    + deleteProfile(): void
+  }
+  
+  class Manager {
+    - id: Integer
+    - assistantId: Integer
+    + viewSystemStatistics(): void
+    + configureSystemSettings(): void
+  }
+  
+  class Favorite {
+    - id: Integer
+    - customerId: Integer
+    - menuItemId: Integer
+    - dateAdded: Date
+  }
+  
+  User <|-- ShopAssistant
+  ShopAssistant <|-- Manager
+  Customer "1" -- "*" Favorite : has
+}
+
+' Menu Service
+package "Menu Service" {
+  class MenuItem {
+    - id: Integer
+    - name: String
+    - description: String
+    - price: double
+    - category: String
+    - available: boolean
+    - image: String
+    + isAvailable(): boolean
+    + updateAvailability(status: boolean): void
+  }
+  
+  class Menu {
+    - id: Integer
+    - name: String
+    - description: String
+    - active: boolean
+    + addItem(item: MenuItem): void
+    + removeItem(item: MenuItem): void
+    + setActive(active: boolean): void
+    + getActiveItems(): List<MenuItem>
+  }
+  
+  Menu "1" -- "*" MenuItem : contains
+}
+
+' Order Service
+package "Order Service" {
+  class Order {
+    - id: Integer
+    - customerId: Integer
+    - items: List<OrderItem>
+    - totalPrice: double
+    - status: String
+    - dateCreated: Date
+    - dateScheduled: Date
+    - paymentStatus: String
+    + calculateTotal(): double
+    + placeOrder(): boolean
+    + cancelOrder(): boolean
+    + completeOrder(): boolean
+    + scheduleOrder(date: Date): void
+    + isPaid(): boolean
+    + updatePaymentStatus(status: String): void
+    + getStatus(): String
+  }
+  
+  class OrderItem {
+    - id: Integer
+    - orderId: Integer
+    - menuItemId: Integer
+    - quantity: int
+    - price: double
+    + getSubtotal(): double
+  }
+  
+  class Cart {
+    - id: Integer
+    - customerId: Integer
+    - items: List<CartItem>
+    - dateCreated: Date
+    + addItem(itemId: Integer, quantity: int): void
+    + removeItem(itemId: Integer): void
+    + updateItemQuantity(itemId: Integer, quantity: int): void
+    + clear(): void
+    + calculateTotal(): double
+    + convertToOrder(): Order
+  }
+  
+  class CartItem {
+    - id: Integer
+    - menuItemId: Integer
+    - quantity: int
+    - cartId: Integer
+    + getSubtotal(): double
+  }
+  
+  Order "1" -- "*" OrderItem : contains
+  Cart "1" -- "*" CartItem : contains
+}
+
+' Payment Service
+package "Payment Service" {
+  class Payment {
+    - id: Integer
+    - orderId: Integer
+    - amount: double
+    - paymentMethod: String
+    - dateProcessed: Date
+    - status: String
+    + process(): boolean
+    + getStatus(): String
+    + notifyOrderService(): void
+  }
+}
+
+' Inventory Service
+package "Inventory Service" {
+  class StockItem {
+    - id: Integer
+    - name: String
+    - quantity: int
+    - unit: String
+    - reorderLevel: int
+    + addQuantity(amount: int): void
+    + removeQuantity(amount: int): void
+    + updateItem(details: Map): void
+    + isLowStock(): boolean
+  }
+}
+
+' Notification Service
+package "Notification Service" {
+  class Notification {
+    - id: Integer
+    - userId: Integer
+    - message: String
+    - type: String
+    - dateCreated: Date
+    - read: boolean
+    + markAsRead(): void
+    + send(): boolean
+  }
+}
+
+' Vztahy mezi službami (DTO objekty)
+User "1" -- "*" Order : places >
+Customer .. Order : references by ID >
+MenuItem .. OrderItem : references by ID >
+MenuItem .. CartItem : references by ID >
+StockItem .. Favorite : references by ID >
+StockItem .. MenuItem : references by ID >
+Payment .. Order : references by ID >
+@enduml
