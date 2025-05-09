@@ -3,6 +3,10 @@
 
 BufetCore je moderní objednávkový systém pro školní bufet, přestavěný z monolitu do škálovatelné architektury založené na mikroslužbách na popud Pana vedoucího. Každá doména systému je reprezentována samostatnou službou, což zajišťuje lepší údržbu, flexibilitu a možnost nezávislého nasazení.
 
+## Motivace
+
+Motivací je nám nekončící čekání ve školním bufetu. Myslíme si, že efektivním objednávkovým systémem lze tento problém eliminovat.
+
 ## 🔧 Architektura
 
 Architektura je založena na Spring Bootu a Spring Cloud s využitím komponent jako API Gateway, Eureka (service discovery), Kafka a PostgreSQL databází. Služby komunikují mezi sebou pomocí REST API nebo asynchronně přes Kafka eventy.
@@ -57,6 +61,64 @@ Pro správu našeho repozitáře využíváme principů gitflow.
 ## 📝 Dokumentace
 Pro lepší pochopení architektury doporučujeme projít [Component Diagram](./architecture/component/index.plantuml). Avšak PlantUML pomalu přestává dávat nápor všech informací, i přes to lze ze zdrojového kódu samotného diagramu ledacos vyčíst.
 
----
+### Funkční požadavky
+
+1. **Registrace a přihlášení uživatele**  
+   Uživatel se může registrovat, přihlásit a spravovat svůj účet (změna hesla, e-mailu, smazání účtu).
+2. **Zobrazení nabídky a přidání položek do košíku**  
+   Uživatel (vč. prodávajícího, pro lokální prodej) může procházet nabídku bufetu a přidávat produkty do svého košíku.
+
+3. **Vytvoření objednávky**  
+   Uživatel (vč. prodávajícího) může odeslat objednávku, která je uložena na serveru a propojena s jeho účtem.
+
+4. **Generování QR kódu pro platbu**  
+   Po vytvoření objednávky se automaticky vygeneruje QR kód pro platbu.
+
+5. **Ruční potvrzení platby prodávajícím**  
+   Prodávající může ručně potvrdit přijetí platby, čímž se objednávka označí jako „zaplacena“.
+
+6. **Označení objednávky jako připravené**  
+   Prodávající může aktualizovat stav objednávky na „připraveno k vyzvednutí“.
+
+7. **Real-time aktualizace stavu objednávky**  
+   Zákazník uvidí stav objednávky v reálném čase díky napojení na WebSocket server.
+
+8. **Správa uživatelů manažerem**  
+   Manažer může přidávat, upravovat, blokovat a mazat uživatelské účty.
+
+9. **Správa nabídky a skladu**  
+   Manažer může přidávat nové položky nabídky a kontrolovat dostupnost produktů na skladu.
+
+10. **Vytvoření menu**  
+    Manažer může vytvářet menu z dostupných položek na skladě.
+
+11. **Přidání položek do oblíbených**  
+    Uživatel si může ukládat oblíbené produkty pro rychlejší přístup v budoucnu.
+
+### Nefunkční požadavky
+
+1. **Dostupnost**  
+   Systém by měl být dostupný minimálně 99 % času během pracovních dní.
+
+2. **Výkon**  
+   Aplikace musí odpovědět na běžný požadavek (např. vytvoření objednávky) do 2 sekund v 95 % případů.
+
+3. **Škálovatelnost**  
+   Architektura aplikace musí podporovat jednoduché škálování (více uživatelů, více zařízení).
+
+4. **Bezpečnost**  
+   Aplikace musí využívat HTTPS, autentizaci a ochranu dat v souladu s GDPR.
+
+5. **Modularita systému**  
+   Backend musí být rozdělen do jasně oddělených služeb a vrstev (např. OrderService, PaymentService, UserService).
+
+6. **Podpora real-time komunikace**  
+   Backend musí být připraven na implementaci WebSocketů pro zasílání živých aktualizací.
+
+7. **Kompatibilita napříč prohlížeči a zařízeními**  
+   Frontend musí běžet na moderních desktopových i mobilních prohlížečích (Chrome, Firefox, Safari, Edge).
+
+8. **Logování a audit**  
+   Všechny důležité akce musí být logovány – pro účely ladění, kontroly a auditu.
 
 **BufetCore** © 2025 – Architektura založená na microservices pro efektivní správu školní kantýny.
