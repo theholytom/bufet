@@ -2,8 +2,16 @@ package cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.decorators;
 
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifications.NotificationMessage;
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.Notifier;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Component;
 
+@Component
 public class EmailNotifier extends AbstractNotifierDecorator {
+
+    @Autowired
+    private JavaMailSender mailSender;
 
     public EmailNotifier(Notifier wrapped) {
         super(wrapped);
@@ -17,5 +25,15 @@ public class EmailNotifier extends AbstractNotifierDecorator {
 
     private void sendEmail(NotificationMessage message) {
         // TODO - email sending here,
+
+        SimpleMailMessage mail = new SimpleMailMessage();
+        mail.setFrom(""); // sender email address
+        mail.setTo(""); // recipient email address
+        mail.setText(message.format()); // email content
+        mail.setSubject(""); // mail subject
+
+        mailSender.send(mail);
+
+        // TODO - logging?
     }
 }
