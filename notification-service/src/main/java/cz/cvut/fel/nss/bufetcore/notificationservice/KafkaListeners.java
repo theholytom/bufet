@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class KafkaListeners {
 
-    @KafkaListener(topics = "", groupId = "groupid")
+    @KafkaListener(topics = "topic", groupId = "groupid")
     public void listener(String data) {
         // TODO - create notification based on kafka topic and call notification service
     }
