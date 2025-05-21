@@ -6,8 +6,8 @@ spring:
   mail:
     host: sandbox.smtp.mailtrap.io
     port: 587
-    username: ${SPRING_MAIL_USERNAME} # sender email address
-    password: ${SPRING_MAIL_PASSWORD} # generate at gmail -> manage account -> Security -> App password
+    username: 51824b3d5eed69
+    password: 9beabe3e9e75d8
     properties:
       mail:
         smtp:
