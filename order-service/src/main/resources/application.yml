@@ -1,6 +1,8 @@
 spring:
   application:
     name: order-service
+  kafka:
+    bootstrap-servers: localhost:9092
 server:
   port: 8082
 eureka:
