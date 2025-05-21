@@ -1,8 +1,15 @@
 package cz.cvut.fel.nss.bufetcore.notificationservice.services;
 
+import cz.cvut.fel.nss.bufetcore.notificationservice.notifications.NotificationMessage;
+import cz.cvut.fel.nss.bufetcore.notificationservice.notifications.OrderCreatedNotification;
+import cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.DefaultNotifier;
+import cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.Notifier;
+import cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.decorators.EmailNotifier;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 
 @Service
 public class NotificationService {
@@ -11,6 +18,13 @@ public class NotificationService {
     private JavaMailSender mailSender;
 
     // TODO - handle notification message from listeners and send notification with help of decorators
+
+    public void OrderCreated(String data) {
+        NotificationMessage message = new OrderCreatedNotification(1, new BigDecimal("123.45"), data);
+
+        Notifier notifier = new EmailNotifier(new DefaultNotifier(), mailSender);
+        notifier.send(message);
+    }
 
 
     // EXAMPLE
