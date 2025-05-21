@@ -29,6 +29,8 @@ services:
       - discovery-server
     networks:
       - bufet-net
+    env_file:
+      - ./notification-service/.env
     restart: always
 
   api-gateway:
