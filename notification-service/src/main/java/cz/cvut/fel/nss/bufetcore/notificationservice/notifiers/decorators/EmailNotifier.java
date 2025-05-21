@@ -7,14 +7,14 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
-@Component
+
 public class EmailNotifier extends AbstractNotifierDecorator {
 
-    @Autowired
     private JavaMailSender mailSender;
 
-    public EmailNotifier(Notifier wrapped) {
+    public EmailNotifier(Notifier wrapped, JavaMailSender mailSender) {
         super(wrapped);
+        this.mailSender = mailSender;
     }
 
     @Override
@@ -33,7 +33,5 @@ public class EmailNotifier extends AbstractNotifierDecorator {
         mail.setSubject(""); // mail subject
 
         mailSender.send(mail);
-
-        // TODO - logging?
     }
 }

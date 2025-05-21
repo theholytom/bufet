@@ -3,7 +3,6 @@ package cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.decorators;
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifications.NotificationMessage;
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.Notifier;
 
-
 public abstract class AbstractNotifierDecorator implements Notifier {
     private final Notifier wrapped;
 
