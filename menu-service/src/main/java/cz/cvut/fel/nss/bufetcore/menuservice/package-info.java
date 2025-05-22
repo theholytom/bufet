@@ -1,1 +1,0 @@
-package cz.cvut.fel.nss.bufetcore.menuservice;

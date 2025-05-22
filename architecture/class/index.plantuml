@@ -58,7 +58,6 @@ package "User Service" {
 package "Menu Service" {
   class MenuItem {
     - id: Integer
-    - stockItemId: Integer
     - name: String
     - description: String
     - price: double
@@ -79,21 +78,8 @@ package "Menu Service" {
     + setActive(active: boolean): void
     + getActiveItems(): List<MenuItem>
   }
-
-  class StockItem {
-    - id: Integer
-    - name: String
-    - quantity: int
-    - unit: String
-    - reorderLevel: int
-    + addQuantity(amount: int): void
-    + removeQuantity(amount: int): void
-    + updateItem(details: Map): void
-    + isLowStock(): boolean
-  }
   
   Menu "1" -- "*" MenuItem : contains
-  StockItem .. MenuItem : references by ID >
 }
 
 ' Order Service
@@ -166,6 +152,21 @@ package "Payment Service" {
   }
 }
 
+' Inventory Service
+package "Inventory Service" {
+  class StockItem {
+    - id: Integer
+    - name: String
+    - quantity: int
+    - unit: String
+    - reorderLevel: int
+    + addQuantity(amount: int): void
+    + removeQuantity(amount: int): void
+    + updateItem(details: Map): void
+    + isLowStock(): boolean
+  }
+}
+
 ' Notification Service
 package "Notification Service" {
   class Notification {
@@ -186,5 +187,6 @@ Customer .. Order : references by ID >
 MenuItem .. OrderItem : references by ID >
 MenuItem .. CartItem : references by ID >
 StockItem .. Favorite : references by ID >
+StockItem .. MenuItem : references by ID >
 Payment .. Order : references by ID >
 @enduml
