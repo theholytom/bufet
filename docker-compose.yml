@@ -1,114 +1,49 @@
-version: '3.8'
-
+version: '3'
 services:
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
-    container_name: elasticsearch
-    ports:
-      - "9200:9200"
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - xpack.security.enrollment.enabled=false
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
-    healthcheck:
-      test: curl -s http://localhost:9200/_cluster/health || exit 1
-      interval: 10s
-      timeout: 10s
-      retries: 5
-
   discovery-server:
-    build:
-      context: ./discovery-server
+    image: ${DOCKER_REGISTRY}/${DOCKER_REPO}/discovery-server:${IMAGE_TAG}
     container_name: discovery-server
-    volumes:
-      - ./discovery-server:/app
     ports:
       - "8761:8761"
     networks:
       - bufet-net
+    restart: always
 
-  menu-service:
-    build:
-      context: ./menu-service
-    container_name: menu-service
-    volumes:
-      - ./menu-service:/app
+  order-service:
+    image: ${DOCKER_REGISTRY}/${DOCKER_REPO}/order-service:${IMAGE_TAG}
+    container_name: order-service
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
-    ports:
-      - "8089:8089"
     depends_on:
       - discovery-server
     networks:
       - bufet-net
+    restart: always
 
-  menu-indexer:
-    build:
-      context: ./menu-indexer
-    container_name: menu-indexer
-    volumes:
-      - ./menu-indexer:/app
+  notification-service:
+    image: ${DOCKER_REGISTRY}/${DOCKER_REPO}/notification-service:${IMAGE_TAG}
+    container_name: notification-service
     environment:
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     depends_on:
-      kafka:
-        condition: service_started
-      elasticsearch:
-        condition: service_healthy
-      discovery-server:
-        condition: service_started
+      - discovery-server
     networks:
       - bufet-net
-    ports:
-      - "4100:4100"
+    restart: always
 
-  kafka:
-    image: confluentinc/cp-kafka:latest
-    container_name: kafka
+  api-gateway:
+    image: ${DOCKER_REGISTRY}/${DOCKER_REPO}/api-gateway:${IMAGE_TAG}
+    container_name: api-gateway
     ports:
-      - "9092:9092"
+      - "8080:8080"
     environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     depends_on:
-      - zookeeper
+      - discovery-server
     networks:
       - bufet-net
-
-  zookeeper:
-    image: confluentinc/cp-zookeeper:latest
-    container_name: zookeeper
-    ports:
-      - "2181:2181"
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
-    networks:
-      - bufet-net
-
-  postgres:
-    image: postgres:15
-    container_name: postgres
-    environment:
-      POSTGRES_DB: menudb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: yourpassword
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    networks:
-      - bufet-net
-  
+    restart: always
 
 networks:
   bufet-net:
     driver: bridge
-
-volumes:
-  postgres-data:
