@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.List;
 
 @Entity
+@Table(name = "orders") // order is reserved keyword in SQL
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

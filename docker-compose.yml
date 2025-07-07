@@ -57,22 +57,22 @@ services:
     networks:
       - bufet-net
 
-  notification-service:
-    build:
-      context: ./notification-service
-    container_name: notification-service
-    environment:
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
-    ports:
-      - "8087:8087"
-    depends_on:
-      discovery-server:
-        condition: service_started
-      kafka:
-        condition: service_healthy
-    networks:
-      - bufet-net
-
+#  notification-service:
+#    build:
+#      context: ./notification-service
+#    container_name: notification-service
+#    environment:
+#      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
+#    ports:
+#      - "8087:8087"
+#    depends_on:
+#      discovery-server:
+#        condition: service_started
+#      kafka:
+#        condition: service_healthy
+#    networks:
+#      - bufet-net
+#
 #  menu-indexer:
 #    build:
 #      context: ./menu-indexer
