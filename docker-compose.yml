@@ -132,22 +132,53 @@ services:
     networks:
       - bufet-net
 
-#  postgres:
-#    image: postgres:15
-#    container_name: postgres
-#    environment:
-#      POSTGRES_DB: menudb
-#      POSTGRES_USER: postgres
-#      POSTGRES_PASSWORD: yourpassword
-#    ports:
-#      - "5432:5432"
-#    volumes:
-#      - postgres-data:/var/lib/postgresql/data
-#    networks:
-#      - bufet-net
-#
-#volumes:
-#  postgres-data:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_DB: menudb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - bufet-net
+
+  postgres1:
+    image: postgres:15
+    container_name: postgres1
+    environment:
+      POSTGRES_DB: userdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres1-data:/var/lib/postgresql/data
+    networks:
+      - bufet-net
+
+  postgres2:
+    image: postgres:15
+    container_name: postgres2
+    environment:
+      POSTGRES_DB: orderdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres2-data:/var/lib/postgresql/data
+    networks:
+      - bufet-net
+
+volumes:
+  postgres-data:
+  postgres1-data:
+  postgres2-data:
+
 
 networks:
   bufet-net:
