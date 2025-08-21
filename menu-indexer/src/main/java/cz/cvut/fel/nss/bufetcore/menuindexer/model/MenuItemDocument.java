@@ -7,6 +7,8 @@ import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
 
+import java.util.List;
+
 @Document(indexName = "menuitems")
 @Setter
 @Getter
@@ -20,5 +22,6 @@ public class MenuItemDocument {
     private double price;
     private String category;
     private boolean available;
+    private List<Long> stockItemIds;
 }
 

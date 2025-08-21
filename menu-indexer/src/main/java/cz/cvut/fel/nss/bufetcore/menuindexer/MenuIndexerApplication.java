@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.elasticsearch.repository.config.EnableElasticsearchRepositories;
 
 @SpringBootApplication
-@EnableElasticsearchRepositories(basePackages = "cz.cvut.fel.nss.bufetcore.menuindexer.elastic")
+@EnableElasticsearchRepositories
 public class MenuIndexerApplication {
 
     public static void main(String[] args) {

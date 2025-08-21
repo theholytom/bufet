@@ -1,4 +1,5 @@
 /app/src/main/java/cz/cvut/fel/nss/bufetcore/menuindexer/MenuIndexerApplication.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuindexer/controller/MenuItemController.java
 /app/src/main/java/cz/cvut/fel/nss/bufetcore/menuindexer/elastic/MenuItemElasticsearchRepository.java
 /app/src/main/java/cz/cvut/fel/nss/bufetcore/menuindexer/kafka/MenuItemKafkaListener.java
 /app/src/main/java/cz/cvut/fel/nss/bufetcore/menuindexer/model/MenuItemDocument.java

@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: menu-indexer
+  elasticsearch:
+    uris: http://elasticsearch:9200
   kafka:
     bootstrap-servers: kafka:9092
     consumer:
@@ -11,8 +13,9 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-  elasticsearch:
-    uris: http://elasticsearch:9200
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 eureka:
   client:
