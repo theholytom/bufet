@@ -9,7 +9,17 @@ import org.springframework.kafka.config.TopicBuilder;
 public class KafkaTopicConfig {
 
     @Bean
-    public NewTopic ordersTopic() {
+    public NewTopic createOrderTopic() {
         return TopicBuilder.name("order-created").build();
+    }
+
+    @Bean
+    public NewTopic deleteOrderTopic() {
+        return TopicBuilder.name("order-deleted").build();
+    }
+
+    @Bean
+    public NewTopic cancelOrderTopic() {
+        return TopicBuilder.name("order-canceled").build();
     }
 }

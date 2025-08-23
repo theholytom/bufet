@@ -1,13 +1,11 @@
 package cz.cvut.fel.nss.bufetcore.orderservice.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Cascade;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -26,9 +24,17 @@ public class Cart {
 
     private int customerId; // user-service
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
     private Set<CartItem> items;
 
     private Date dateCreated;
     private BigDecimal totalPrice;
+
+    public boolean removeItem(CartItem item) {
+        return items.remove(item);
+    }
+
+    public void emptyCart() {
+        items.clear();
+    }
 }

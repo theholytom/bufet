@@ -1,9 +1,9 @@
 package cz.cvut.fel.nss.bufetcore.orderservice.entities.dto;
 
 public record CartUpdateRequest(
-        int cartItemToRemove,
-        int cartItemToIncreaseQuantity,
-        int cartItemToDecreaseQuantity,
+        Integer cartItemToRemove,
+        Integer cartItemToIncreaseQuantity,
+        Integer cartItemToDecreaseQuantity,
         boolean emptyCart
 ) {
 }
