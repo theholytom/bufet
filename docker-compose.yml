@@ -149,6 +149,8 @@ services:
     depends_on:
       discovery-server:
         condition: service_started
+      kafka:
+        condition: service_healthy
     networks:
       - bufet-net
     ports:
