@@ -1,8 +1,11 @@
 spring:
   application:
     name: order-service
+  kafka:
+    bootstrap-servers: kafka:9092
 server:
-  port: 8082
+  port: 8088
+  address: 0.0.0.0
 eureka:
   client:
     serviceUrl:

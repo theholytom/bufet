@@ -8,8 +8,7 @@ FROM maven:3.9.4-eclipse-temurin-21 AS builder
 WORKDIR /app
 
 # Zkopírování souboru pom.xml a složky src do kontejneru
-COPY pom.xml .
-COPY src ./src
+COPY . .
 
 # Sestavení aplikace (přeskočí testy, pokud nechceš běžet testy, můžeš změnit -DskipTests)
 RUN mvn clean package -DskipTests
