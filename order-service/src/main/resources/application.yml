@@ -3,6 +3,20 @@ spring:
     name: order-service
   kafka:
     bootstrap-servers: kafka:9092
+
+  datasource:
+    url: jdbc:postgresql://postgres2:5432/orderdb
+    username: postgres
+    password: yourpassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
 server:
   port: 8088
   address: 0.0.0.0
