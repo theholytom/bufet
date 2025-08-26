@@ -15,10 +15,6 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes:
-        - id: menu-service
-          uri: lb://menu-service
-          predicates:
-            - Path=/menu/**
         - id: order-service
           uri: lb://order-service
           predicates:
@@ -31,6 +27,15 @@ spring:
           uri: http://discovery-server:8761
           predicates:
             - Path=/eureka/**
+        - id: menu-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/menu/**
+
+        - id: stock-item-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/stock-items/**
 
 eureka:
   client:

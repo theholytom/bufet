@@ -120,10 +120,8 @@ services:
     networks:
       - bufet-net
     healthcheck:
-      test: ["CMD", "bash", "-c", "cub kafka-ready -b localhost:9092 1 20"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server kafka:9092 || exit 1"]
+
 
   zookeeper:
     image: confluentinc/cp-zookeeper:latest
@@ -140,7 +138,7 @@ services:
       test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/2181' || exit 1"]
       interval: 10s
       timeout: 10s
-      retries: 10
+      retries: 15
 
   api-gateway:
     build:
