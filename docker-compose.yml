@@ -22,6 +22,7 @@ services:
   discovery-server:
     build:
       context: ./discovery-server
+    image: discovery-server
     container_name: discovery-server
     restart: always
     ports:
@@ -32,6 +33,7 @@ services:
   menu-service:
     build:
       context: ./menu-service
+    image: menu-service
     container_name: menu-service
     restart: always
     environment:
@@ -44,10 +46,9 @@ services:
   menu-indexer:
     build:
       context: ./menu-indexer
+    image: menu-indexer
     container_name: menu-indexer
     restart: always
-    volumes:
-      - ./menu-indexer:/app
     environment:
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
@@ -104,6 +105,21 @@ services:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - bufet-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway        # cesta k tvému API Gateway projektu
+    image: api-gateway              # čisté jméno image
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
+    depends_on:
+      - discovery-server
+    networks:
+      - bufet-net
+    restart: always
 
 networks:
   bufet-net:

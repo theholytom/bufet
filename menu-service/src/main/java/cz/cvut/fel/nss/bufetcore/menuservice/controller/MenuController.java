@@ -8,8 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
-@RequestMapping("/menus")
+@RestController(value = "menu")
+@RequestMapping("/menu")
 public class MenuController {
 
     private final MenuService menuService;

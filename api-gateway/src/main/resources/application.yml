@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: api-gateway
+  security:
+    user:
+      name: admin
+      password: secret
   cloud:
     gateway:
       discovery:
@@ -11,6 +15,10 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes:
+        - id: menu-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/menu/**
         - id: order-service
           uri: lb://order-service
           predicates:
@@ -20,13 +28,11 @@ spring:
           predicates:
             - Path=/notifications/**
         - id: eureka-server-ui
-          uri: http://localhost:8761
+          uri: http://discovery-server:8761
           predicates:
             - Path=/eureka/**
-          filters:
-            - RewritePath=/eureka/(?<segment>.*), /eureka/${segment}
 
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: http://discovery-server:8761/eureka
