@@ -1,14 +1,10 @@
-FROM maven:3.9.4-eclipse-temurin-21
-
+# Dockerfile
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
+COPY . .
+RUN ./mvnw clean package -DskipTests
 
-# Zkopíruj jen potřebné pro závislosti
-COPY pom.xml .
-COPY mvnw .
-COPY .mvn .mvn
-
-# Stáhni závislosti dopředu (urychlí start)
-RUN ./mvnw dependency:go-offline
-
-# Vstupní příkaz
-CMD ["./mvnw", "spring-boot:run"]
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+ENTRYPOINT ["java","-jar","app.jar"]
