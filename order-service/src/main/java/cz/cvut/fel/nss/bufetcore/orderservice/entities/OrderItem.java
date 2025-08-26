@@ -23,6 +23,12 @@ public class OrderItem {
     @JoinColumn(name = "order_id")
     private Order order;
     private int menuItemId;
+    private String name;
     private int quantity;
     private BigDecimal price;
+
+    public OrderItem setOrderAndReturn(Order order) {
+        this.setOrder(order);
+        return this;
+    }
 }
