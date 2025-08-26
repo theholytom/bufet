@@ -1,4 +1,5 @@
 version: '3.8'
+
 services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
@@ -36,10 +37,22 @@ services:
     image: menu-service
     container_name: menu-service
     restart: always
+
+  order-service:
+    build:
+      context: ./order-service
+    container_name: order-service
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     ports:
       - "8089:8089"
+    ports:
+      - "8088:8088"
+    depends_on:
+      discovery-server:
+          condition: service_started
+      kafka:
+        condition: service_healthy
     networks:
       - bufet-net
 
@@ -49,6 +62,28 @@ services:
     image: menu-indexer
     container_name: menu-indexer
     restart: always
+
+#  notification-service:
+#    build:
+#      context: ./notification-service
+#    container_name: notification-service
+#    environment:
+#      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
+#    ports:
+#      - "8087:8087"
+#    depends_on:
+#      discovery-server:
+#        condition: service_started
+#      kafka:
+#        condition: service_healthy
+#    networks:
+#      - bufet-net
+
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"
     environment:
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
@@ -111,6 +146,14 @@ services:
       context: ./api-gateway        # cesta k tvému API Gateway projektu
     image: api-gateway              # čisté jméno image
     container_name: api-gateway
+
+  postgres1:
+    image: postgres:15
+    container_name: postgres1
+    environment:
+      POSTGRES_DB: userdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: yourpassword
     ports:
       - "8080:8080"
     environment:

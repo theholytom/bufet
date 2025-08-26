@@ -1,8 +1,22 @@
 spring:
   application:
     name: notification-service
+  kafka:
+    bootstrap-servers: kafka:9092
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 587
+    username: 51824b3d5eed69
+    password: 9beabe3e9e75d8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 server:
-  port: 8082
+  port: 8087
+  address: 0.0.0.0
 eureka:
   client:
     serviceUrl:

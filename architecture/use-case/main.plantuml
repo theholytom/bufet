@@ -45,14 +45,18 @@ package App {
 
     package Order {
         u --> Order
+        (Pay Order) as po
         (View Order)
-        (Pick Up Order)
-        (Complete Order)
+        (Pick Up Order) as pickup
+        (Complete Order) as co
+            co .> po : <<include>>
         (Cancel Order) as cancel
             a --> cancel
-        (Schedule Order Pickup)
-        (Schedule Order)
-        (Pay Order) as po
+        (Schedule Order Pickup) as sop
+            sop <. co : <<include>
+        (Schedule Order) as so
+            so <. co : <<include>
+        
 
 
 
@@ -61,9 +65,7 @@ package App {
             (Pay by Card) as card
             (Pay on Pickup) as pop
                 ' payment inheritance
-                po <|-- cash
-                po <|-- card
-                po <|-- pop
+                po <. Payment : <<extend>>
         }
     }
 
@@ -87,7 +89,7 @@ package App {
     package Cart {
         u --> Cart
         (View Cart)
-        (Add Menu Item to Cart)
+        (Add Menu Item to Cart) as add
         (Remove Item from Cart)
         (Change Item Qunatity)
 
@@ -103,7 +105,8 @@ package App {
 
     package Stock {
         a --> Stock
-        (Change Stock Item Quantity)
+        (Change Stock Item Quantity) as changeQuantity
+        co ...> changeQuantity : <<include>>
         (Add Stock Item)
         (Remove Stock Item)
     }
