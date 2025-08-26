@@ -1,4 +1,4 @@
-version: '3.8'
+version: '3.9'
 
 services:
   elasticsearch:
@@ -37,21 +37,34 @@ services:
     image: menu-service
     container_name: menu-service
     restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+    networks:
+      - bufet-net
+    ports:
+      - "8089:8089"
 
   order-service:
     build:
       context: ./order-service
+    image: order-service
     container_name: order-service
+    restart: always
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
-    ports:
-      - "8089:8089"
     ports:
       - "8088:8088"
     depends_on:
       discovery-server:
-          condition: service_started
+        condition: service_started
       kafka:
+        condition: service_healthy
+      postgres2:
         condition: service_healthy
     networks:
       - bufet-net
@@ -62,41 +75,33 @@ services:
     image: menu-indexer
     container_name: menu-indexer
     restart: always
-
-#  notification-service:
-#    build:
-#      context: ./notification-service
-#    container_name: notification-service
-#    environment:
-#      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
-#    ports:
-#      - "8087:8087"
-#    depends_on:
-#      discovery-server:
-#        condition: service_started
-#      kafka:
-#        condition: service_healthy
-#    networks:
-#      - bufet-net
-
-  kafka:
-    image: confluentinc/cp-kafka:latest
-    container_name: kafka
-    ports:
-      - "9092:9092"
-    environment:
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
     depends_on:
       kafka:
-        condition: service_started
+        condition: service_healthy
       elasticsearch:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+    networks:
+      - bufet-net
+
+  notification-service:
+    build:
+      context: ./notification-service
+    image: notification-service
+    container_name: notification-service
+    restart: always
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
+    ports:
+      - "8087:8087"
+    depends_on:
+      discovery-server:
+        condition: service_started
+      kafka:
         condition: service_healthy
     networks:
       - bufet-net
-    ports:
-      - "4100:4100"
 
   kafka:
     image: confluentinc/cp-kafka:latest
@@ -107,12 +112,18 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://:9092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     networks:
       - bufet-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "cub kafka-ready -b localhost:9092 1 20"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
 
   zookeeper:
     image: confluentinc/cp-zookeeper:latest
@@ -125,6 +136,25 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
     networks:
       - bufet-net
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/2181' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    image: api-gateway
+    container_name: api-gateway
+    restart: always
+    depends_on:
+      discovery-server:
+        condition: service_started
+    networks:
+      - bufet-net
+    ports:
+      - "8080:8080"
 
   postgres:
     image: postgres:15
@@ -140,33 +170,57 @@ services:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - bufet-net
-
-  api-gateway:
-    build:
-      context: ./api-gateway        # cesta k tvému API Gateway projektu
-    image: api-gateway              # čisté jméno image
-    container_name: api-gateway
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d menudb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   postgres1:
     image: postgres:15
     container_name: postgres1
+    restart: always
     environment:
       POSTGRES_DB: userdb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: yourpassword
     ports:
-      - "8080:8080"
-    environment:
-      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
-    depends_on:
-      - discovery-server
+      - "5433:5432"
+    volumes:
+      - postgres1-data:/var/lib/postgresql/data
     networks:
       - bufet-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d userdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres2:
+    image: postgres:15
+    container_name: postgres2
     restart: always
+    environment:
+      POSTGRES_DB: orderdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres2-data:/var/lib/postgresql/data
+    networks:
+      - bufet-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orderdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
+  postgres1-data:
+  postgres2-data:
 
 networks:
   bufet-net:
     driver: bridge
-
-volumes:
-  postgres-data:
