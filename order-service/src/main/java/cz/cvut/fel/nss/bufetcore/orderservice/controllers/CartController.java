@@ -1,6 +1,8 @@
 package cz.cvut.fel.nss.bufetcore.orderservice.controllers;
 
+import cz.cvut.fel.nss.bufetcore.orderservice.entities.Cart;
 import cz.cvut.fel.nss.bufetcore.orderservice.entities.dto.CartAddItemRequest;
+import cz.cvut.fel.nss.bufetcore.orderservice.entities.dto.CartDto;
 import cz.cvut.fel.nss.bufetcore.orderservice.entities.dto.CartUpdateRequest;
 import cz.cvut.fel.nss.bufetcore.orderservice.services.CartService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +19,9 @@ public class CartController {
     private CartService cartService;
 
     // TODO - this method returns all carts by id, not only user specific
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> getCart() {
-        int idOfTheCart = 0; // TODO - we need to get the cart id from token - based on the user
+    @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> getCart(@PathVariable int id) {
+        int idOfTheCart = id; // TODO - we need to get the cart id from token - based on the user
         try {
             return ResponseEntity.ok().body(cartService.findById(idOfTheCart));
         } catch (Exception e) {
@@ -40,4 +42,15 @@ public class CartController {
         cartService.addItem(cartAddItemRequest);
         return null;
     }
+
+    @PostMapping(path = "/test", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public CartDto createCart(@RequestBody Cart cart) {
+        try {
+            return cartService.createCart(cart);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
 }

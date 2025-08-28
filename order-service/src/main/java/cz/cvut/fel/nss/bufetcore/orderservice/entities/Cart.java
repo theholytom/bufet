@@ -30,8 +30,13 @@ public class Cart {
     private Date dateCreated;
     private BigDecimal totalPrice;
 
-    public boolean removeItem(CartItem item) {
-        return items.remove(item);
+    public void removeItem(CartItem item) {
+        items.remove(item);
+    }
+
+    public void addItem(CartItem item) {
+        items.add(item);
+        totalPrice = totalPrice.add(item.getPrice());
     }
 
     public void emptyCart() {
