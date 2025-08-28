@@ -30,6 +30,8 @@ public class MenuService {
     }
 
     public Menu createMenu(Menu menu) {
+//        menu.getActiveItems().stream().map(menuItemRepository::save);
+        menu.getItems().forEach(menuItem -> menuItem.setMenu(menu));
         return menuRepository.save(menu);
     }
 
