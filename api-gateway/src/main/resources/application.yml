@@ -19,6 +19,10 @@ spring:
           uri: lb://order-service
           predicates:
             - Path=/orders/**
+        - id: cart-service
+          uri: lb://order-service
+          predicates:
+            - Path=/cart/**
         - id: notification-service
           uri: lb://notification-service
           predicates:
@@ -31,11 +35,14 @@ spring:
           uri: lb://menu-service
           predicates:
             - Path=/menu/**
-
         - id: stock-item-service
           uri: lb://menu-service
           predicates:
             - Path=/stock-items/**
+        - id: menu-item-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/menu-items/**
 
 eureka:
   client:
