@@ -66,6 +66,7 @@ public class OrderService {
 
         cartItemRepo.deleteAll(cart.getItems()); // chceme mazat cartItemy potom co vznikne objednávka?
         cart.emptyCart();
+        cart.setTotalPrice(new BigDecimal(0)); // reset cart total price
         cartRepo.save(cart);
 
         kafkaTemplate.send("order-created", "new order created, price: " + order.getTotalPrice());
