@@ -1,5 +1,6 @@
 package cz.cvut.fel.nss.bufetcore.notificationservice.services;
 
+import cz.cvut.fel.nss.bufetcore.notificationservice.entities.OrderDto;
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifications.NotificationMessage;
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifications.OrderCreatedNotification;
 import cz.cvut.fel.nss.bufetcore.notificationservice.notifiers.DefaultNotifier;
@@ -19,8 +20,8 @@ public class NotificationService {
 
     // TODO - handle notification message from listeners and send notification with help of decorators
 
-    public void OrderCreated(String data) {
-        NotificationMessage message = new OrderCreatedNotification(1, new BigDecimal("123.45"), data);
+    public void OrderCreated(OrderDto data) {
+        NotificationMessage message = new OrderCreatedNotification(data);
 
         Notifier notifier = new EmailNotifier(new DefaultNotifier(), mailSender);
         notifier.send(message);
