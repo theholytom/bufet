@@ -36,7 +36,7 @@ public class Cart {
 
     public void addItem(CartItem item) {
         items.add(item);
-        totalPrice = totalPrice.add(item.getPrice());
+        totalPrice = totalPrice.add(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
     }
 
     public void emptyCart() {

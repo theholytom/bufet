@@ -26,7 +26,7 @@ public class Order {
 
     private int customerId; // user-service
 
-    @OneToMany(mappedBy = "order")
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> items;
 
     private int quantity;

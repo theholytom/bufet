@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 
 public record OrderDto(
+        int id,
         List<OrderItemDto> items,
         BigDecimal totalPrice,
         OrderStatus status,

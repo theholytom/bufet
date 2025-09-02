@@ -24,7 +24,9 @@ import cz.cvut.fel.nss.bufetcore.orderservice.entities.Order;
 public class OrderService {
 
     @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
+    private KafkaTemplate<String, String> stringKafkaTemplate;
+    @Autowired
+    private KafkaTemplate<String, OrderDto> orderDtoKafkaTemplate;
     @Autowired
     private OrderRepository orderRepo;
     @Autowired
@@ -69,8 +71,10 @@ public class OrderService {
         cart.setTotalPrice(new BigDecimal(0)); // reset cart total price
         cartRepo.save(cart);
 
-        kafkaTemplate.send("order-created", "new order created, price: " + order.getTotalPrice());
-        return orderDtoMapper.apply(order);
+        OrderDto orderDto = orderDtoMapper.apply(order);
+
+        orderDtoKafkaTemplate.send("order-created", orderDto);
+        return orderDto;
     }
 
     public List<OrderDto> getAll() {
@@ -89,7 +93,7 @@ public class OrderService {
     public void delete(int id) {
         Order order = orderRepo.findById(id).get();
         orderRepo.delete(order);
-        kafkaTemplate.send("order-deleted", "order deleted, it contained: " + order.getItems());
+        stringKafkaTemplate.send("order-deleted", "order deleted, it contained: " + order.getItems());
     }
 
     /**
@@ -109,7 +113,7 @@ public class OrderService {
                 order.setPaymentStatus(PaymentStatus.CANCELED);
             }
             orderRepo.save(order);
-            kafkaTemplate.send("order-canceled", "order canceled, it contained: " + order.getItems());
+            stringKafkaTemplate.send("order-canceled", "order canceled, it contained: " + order.getItems());
         } else {
             throw new ArithmeticException("Time limit to delete an order (5 mins) expired!");
         }

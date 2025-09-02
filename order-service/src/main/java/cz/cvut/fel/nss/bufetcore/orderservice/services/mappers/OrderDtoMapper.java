@@ -17,6 +17,6 @@ public class OrderDtoMapper implements Function<Order, OrderDto> {
 
     @Override
     public OrderDto apply(Order order) {
-        return new OrderDto(order.getItems().stream().map(orderItemDtoMapper).collect(Collectors.toList()), order.getTotalPrice(), order.getStatus(), order.getDateCreated());
+        return new OrderDto(order.getId(), order.getItems().stream().map(orderItemDtoMapper).collect(Collectors.toList()), order.getTotalPrice(), order.getStatus(), order.getDateCreated());
     }
 }
