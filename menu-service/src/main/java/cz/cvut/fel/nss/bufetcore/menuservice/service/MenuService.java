@@ -8,11 +8,16 @@ import cz.cvut.fel.nss.bufetcore.menuservice.producer.MenuEventProducer;
 import cz.cvut.fel.nss.bufetcore.menuservice.repository.MenuItemRepository;
 import cz.cvut.fel.nss.bufetcore.menuservice.repository.MenuRepository;
 import cz.cvut.fel.nss.bufetcore.menuservice.repository.StockItemRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+
+import static java.lang.Thread.sleep;
 
 @Service
 public class MenuService {
@@ -35,10 +40,17 @@ public class MenuService {
         return menuRepository.save(menu);
     }
 
+    @Cacheable(value = "MENU", key = "#id")
     public Optional<Menu> getMenu(Integer id) {
+        try {
+            Thread.sleep(3000); // 3000 ms = 3 seconds
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // restore interrupted state
+        }
         return menuRepository.findById(id);
     }
 
+    @CachePut(value = "MENU", key = "#id")
     public Menu updateMenu(Integer id, Menu updatedMenu) {
         return menuRepository.findById(id)
                 .map(menu -> {
@@ -49,10 +61,12 @@ public class MenuService {
                 }).orElseThrow(() -> new RuntimeException("Menu not found"));
     }
 
+    @CacheEvict(value = "MENU", key = "#id")
     public void deleteMenu(Integer id) {
         menuRepository.deleteById(id);
     }
 
+    @CachePut(value = "MENU", key = "#menuId")
     public MenuItem addMenuItemToMenu(Integer menuId, MenuItemDto menuItemDto) {
         Menu menu = menuRepository.findById(menuId).orElseThrow(() -> new RuntimeException("Menu not found"));
 
@@ -83,6 +97,7 @@ public class MenuService {
      * @return created MenuItem
      * @throws RuntimeException if menu or stock item not found
      */
+    @CachePut(value = "MENU", key = "#menuId")
     public MenuItem addMenuItemFromStock(Integer menuId, Integer stockItemId, Integer pricePerItem) {
         Menu menu = menuRepository.findById(menuId)
                 .orElseThrow(() -> new RuntimeException("Menu not found with ID: " + menuId));
