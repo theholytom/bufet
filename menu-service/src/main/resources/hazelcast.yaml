@@ -1,0 +1,34 @@
+hazelcast:
+  cluster-name: menu-service-cluster
+  network:
+    port:
+      auto-increment: true
+    join:
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:
+          - menu-service:5701
+
+  map:
+    default:
+      backup-count: 1
+      async-backup-count: 0
+      eviction:
+        size: 500
+        max-size-policy: PER_NODE
+        eviction-policy: LRU
+      time-to-live-seconds: 0
+
+    MENU:
+      in-memory-format: OBJECT
+      backup-count: 1
+      time-to-live-seconds: 0
+      eviction:
+        size: 500
+        max-size-policy: PER_NODE
+        eviction-policy: LRU
+
+
+# docker compose up --build --scale menu-service=2

@@ -1,6 +1,10 @@
 spring:
   application:
     name: menu-service
+  cache:
+    hazelcast:
+      config: classpath:hazelcast.yaml
+    type: hazelcast
 
   kafka:
     bootstrap-servers: kafka:9092

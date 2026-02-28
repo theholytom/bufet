@@ -35,7 +35,7 @@ services:
     build:
       context: ./menu-service
     image: menu-service
-    container_name: menu-service
+#    container_name: menu-service
     restart: always
     depends_on:
       postgres:
@@ -46,8 +46,8 @@ services:
         condition: service_started
     networks:
       - bufet-net
-    ports:
-      - "8089:8089"
+#    ports:
+#      - "8089:8089"
 
   order-service:
     build:
@@ -114,6 +114,7 @@ services:
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_LISTENERS: PLAINTEXT://:9092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     depends_on:
       zookeeper:
         condition: service_healthy

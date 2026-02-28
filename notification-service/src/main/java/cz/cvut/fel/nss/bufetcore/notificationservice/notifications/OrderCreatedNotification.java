@@ -1,21 +1,17 @@
 package cz.cvut.fel.nss.bufetcore.notificationservice.notifications;
 
-import java.math.BigDecimal;
+import cz.cvut.fel.nss.bufetcore.notificationservice.entities.OrderDto;
 
 public class OrderCreatedNotification implements NotificationMessage {
 
-    private final int id;
-    private final BigDecimal total;
-    private final String contents;
+    private OrderDto order;
 
-    public OrderCreatedNotification(int id, BigDecimal total, String contents) {
-        this.id = id;
-        this.total = total;
-        this.contents = contents;
+    public OrderCreatedNotification(OrderDto order) {
+        this.order = order;
     }
 
     @Override
     public String format() {
-        return "Objednávka číslo " + id + " byla vytvořena. Celková cena: " + total + " CZK, položky: " + contents;
+        return "The order with id: " + order.id() + " was created. Total price: " + order.totalPrice() + " EUR, items: " + order.items();
     }
 }
