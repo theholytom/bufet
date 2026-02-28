@@ -1,0 +1,16 @@
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/MenuServiceApplication.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/controller/MenuController.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/controller/StockItemController.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/dto/MenuItemDto.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/dto/StockItemDto.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/event/MenuItemEvent.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/model/Menu.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/model/MenuItem.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/model/StockItem.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/package-info.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/producer/MenuEventProducer.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/repository/MenuItemRepository.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/repository/MenuRepository.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/repository/StockItemRepository.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/service/MenuService.java
+/app/src/main/java/cz/cvut/fel/nss/bufetcore/menuservice/service/StockItemService.java

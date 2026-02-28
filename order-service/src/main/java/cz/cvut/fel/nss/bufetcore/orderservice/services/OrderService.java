@@ -10,6 +10,7 @@ import cz.cvut.fel.nss.bufetcore.orderservice.repositories.CartRepository;
 import cz.cvut.fel.nss.bufetcore.orderservice.repositories.OrderRepository;
 import cz.cvut.fel.nss.bufetcore.orderservice.services.mappers.OrderDtoMapper;
 import cz.cvut.fel.nss.bufetcore.orderservice.services.mappers.OrderItemMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -22,18 +23,30 @@ import cz.cvut.fel.nss.bufetcore.orderservice.entities.Order;
 @Service
 public class OrderService {
 
+    @Autowired
     private KafkaTemplate<String, String> kafkaTemplate;
+    @Autowired
     private OrderRepository orderRepo;
+    @Autowired
     private OrderDtoMapper orderDtoMapper;
+    @Autowired
     private OrderItemMapper orderItemMapper;
-    private CartService cartService;
+    @Autowired
     private CartItemRepository cartItemRepo;
+    @Autowired
     private CartRepository cartRepo;
 
-    public String createOrder(NewOrderRequest newOrderRequest) {
+    public OrderDto createOrder(NewOrderRequest newOrderRequest) {
         Order order = new Order();
-        Cart cart = cartRepo.findById(0).get(); // TODO - choose from which cart should the items come
+        Cart cart = cartRepo.findById(newOrderRequest.cartId()).get(); // TODO - choose from which cart should the items come
 
+        if (cart == null) {
+            System.out.println("CART IS NULL | CART IS NULL | CART IS NULL | CART IS NULL | CART IS NULL | CART IS NULL | CART IS NULL | CART IS NULL | ");
+        }
+
+        if (cart.getItems() == null) {
+            System.out.println("CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | CART IS EMPTY | ");
+        }
         order.setCustomerId(cart.getCustomerId()); // CUSTOMER ID from cart
         order.setItems(cart.getItems().stream()
                 .map(orderItemMapper)
@@ -52,9 +65,11 @@ public class OrderService {
         orderRepo.save(order);
 
         cartItemRepo.deleteAll(cart.getItems()); // chceme mazat cartItemy potom co vznikne objednávka?
+        cart.emptyCart();
+        cartRepo.save(cart);
 
-        kafkaTemplate.send("order-created", "new order created, it contains: " + newOrderRequest.orderContent());
-        return "order created and message sent via kafka";
+        kafkaTemplate.send("order-created", "new order created, price: " + order.getTotalPrice());
+        return orderDtoMapper.apply(order);
     }
 
     public List<OrderDto> getAll() {

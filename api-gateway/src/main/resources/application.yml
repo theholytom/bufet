@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: api-gateway
+  security:
+    user:
+      name: admin
+      password: secret
   cloud:
     gateway:
       discovery:
@@ -15,14 +19,32 @@ spring:
           uri: lb://order-service
           predicates:
             - Path=/orders/**
+        - id: cart-service
+          uri: lb://order-service
+          predicates:
+            - Path=/cart/**
         - id: notification-service
           uri: lb://notification-service
           predicates:
             - Path=/notifications/**
-    discovery:
-      enabled: true
+        - id: eureka-server-ui
+          uri: http://discovery-server:8761
+          predicates:
+            - Path=/eureka/**
+        - id: menu-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/menu/**
+        - id: stock-item-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/stock-items/**
+        - id: menu-item-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/menu-items/**
 
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: http://discovery-server:8761/eureka

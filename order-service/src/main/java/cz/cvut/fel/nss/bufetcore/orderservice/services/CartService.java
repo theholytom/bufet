@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.math.BigDecimal;
 import java.util.Set;
 
 @Service
@@ -29,6 +30,10 @@ public class CartService {
 
     public CartDto findById(int id) {
         return cartRepo.findById(id).map(cartDtoMapper).get();
+    }
+
+    public CartDto createCart(Cart cart) {
+        return cartDtoMapper.apply(cartRepo.save(cart));
     }
 
     public void update(CartUpdateRequest request) {
@@ -79,10 +84,13 @@ public class CartService {
     }
 
     // tady dostanu menuItem id a počet kusů, udělám request na menuservice a vytvořím z toho cartItem
+    // TODO - the cart id comes from request - to be replaced
     public void addItem(CartAddItemRequest request) {
+        Cart cart = cartRepo.findById(request.cartId()).get();
+
         MenuItemDto menuItem = webClientBuilder.build()
                 .get()
-                .uri("http://menu-service/" + request.menuItemId()) // TODO - add correct uri
+                .uri("http://menu-service/menu-items/" + request.menuItemId())
                 .retrieve()
                 .bodyToMono(MenuItemDto.class)
                 .block();
@@ -92,10 +100,12 @@ public class CartService {
         item.setMenuItemId(request.menuItemId());
         item.setName(menuItem.name());
         item.setQuantity(request.quantityToAdd());
-        // TODO - do kterýho košíku to mám přidat?? + přidat košíku produkt a produktu košík
-        item.setPrice(menuItem.price());
+        item.setPrice(BigDecimal.valueOf(menuItem.price()));
+        item.setCart(cart);
 
-//        cartRepo.save() ulozit stav košíku
+        cart.addItem(item);
+
+        cartRepo.save(cart);
 
     }
 }

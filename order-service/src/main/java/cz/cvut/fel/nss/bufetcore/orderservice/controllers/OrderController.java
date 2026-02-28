@@ -23,8 +23,12 @@ public class OrderController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public String createOrder(@RequestBody NewOrderRequest newOrderRequest) {
-        return orderService.createOrder(newOrderRequest);
+    public ResponseEntity<?> createOrder(@RequestBody NewOrderRequest newOrderRequest) {
+        try {
+            return ResponseEntity.ok().body(orderService.createOrder(newOrderRequest));
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
     }
 
     // TODO - this method returns all orders by id, not only user specific
@@ -58,12 +62,12 @@ public class OrderController {
         }
     }
 
-    // TODO - this method cancels all orders by id, not only user specific - what to return?
+    // TODO - this method cancels all orders by id, not only user specific
     @PutMapping(path = "/{id}")
     public ResponseEntity<?> cancelOrder(@PathVariable int id) {
         try {
             orderService.cancel(id);
-            return ResponseEntity.ok().build();
+            return ResponseEntity.ok().body("canceled order with id: " + id);
         } catch (Exception e) {
             return ResponseEntity.status(404).body(e.getMessage());
         }

@@ -28,7 +28,7 @@ public class NotificationController {
         }
         ServiceInstance serviceInstance = instances.getFirst();
         return restClient.get()
-                .uri(serviceInstance.getUri() + "/test")
+                .uri(serviceInstance.getUri() + "/orders/test")
                 .retrieve()
                 .body(String.class);
     }
